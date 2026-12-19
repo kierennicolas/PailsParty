@@ -95,6 +95,7 @@ static _kernel_oserror err = { 1, "fake error" };
 static long ticks; static int prompt, done, levels_done, level_start, editor_mode, ef, editor_seen, editor_done;
 static char seen[8192]; static int seen_n, in_menu, in_choose, in_editor, in_shop;
 static int bot_right, bot_left, bot_jump, bot_fire, fire_phase, dodge, look = 1, bdist = 70, plots, sounds, kos, play_frames, boss_dumped;
+static long bad_plots;
 static int dr_queue, dr_frames, dr_active; static FILE *dr_out;
 static int menu_keys_left = -1, pulse, latched, minis, mini_frames;
 
@@ -182,8 +183,32 @@ static void bot(void)
     }
 }
 
+/* EDITOR_TEST=2: turn to the Act 2 page and put down each of its pieces,
+   then the same for Act 3, then SAVE.  Each step is three frames with
+   the button down and three with it up. */
+static void mouse_script2(int *bx, int *by, int *buttons)
+{
+    int step = (ef - 5) / 6, down = ef >= 5 && (ef - 5) % 6 < 3, k;
+
+    *bx = 320; *by = 200; *buttons = 0;
+    if (ef < 5) return;
+    if (step == 0 || step == 31) { *bx = 615; *by = 394; }              /* the arrow: more pieces */
+    else if (step <= 30) {
+        k = (step - 1) / 2 + 1;
+        if ((step - 1) % 2 == 0) { *bx = 6 + k * 33 + 15; *by = 394; }  /* pick */
+        else { *bx = 8 + (4 + k) * 24 + 12; *by = 4 + 12 * 24 + 12; }   /* place on the ground */
+    } else if (step <= 55) {
+        k = (step - 32) / 2 + 1;
+        if ((step - 32) % 2 == 0) { *bx = 6 + k * 33 + 15; *by = 394; }
+        else { *bx = 8 + (4 + k) * 24 + 12; *by = 4 + 9 * 24 + 12; }    /* place higher up */
+    } else if (step == 56) { *bx = 164; *by = 462; }                    /* SAVE */
+    else return;
+    *buttons = down ? 4 : 0;
+}
+
 static void mouse_script(int *bx, int *by, int *buttons)
 {
+    if (editor_mode == 2) { mouse_script2(bx, by, buttons); return; }
     *bx = 320; *by = 200; *buttons = 0;
     if (ef >= 5 && ef <= 8)        { *bx = 162; *by = 394; *buttons = 4; }
     else if (ef >= 12 && ef <= 40) { *bx = 100 + (ef - 12) * 7; *by = 250; *buttons = 4; }
@@ -201,6 +226,7 @@ static void finish(void)
     int i;
     printf("frames %d, levels done %d, knock-outs %d, plots %d, sounds %d, clip frames fed %d, mini game pages %d\n", frames, levels_done, kos, plots, sounds, dr_frames, minis);
     for (i = 0; i < S_COUNT; i++) if (!spr[i].ptr) printf("  sprite %s MISSING\n", spr[i].name);
+    if (bad_plots) printf("BAD positions or windows in all: %ld\n", bad_plots);
     if (dr_out) fclose(dr_out);
     exit(editor_mode ? (editor_done ? 0 : 1) : (levels_done >= (getenv("EXPECT") ? atoi(getenv("EXPECT")) : 4) ? 0 : 1));
 }
@@ -215,7 +241,7 @@ _kernel_oserror *_kernel_swi(int no, _kernel_swi_regs *in, _kernel_swi_regs *out
             if (in_shop) {
                 if (n == KEY_ESCAPE) down = (int) ((ticks / 9) & 1);
             } else if (in_editor) {
-                static int esc_n; if (n == KEY_ESCAPE) down = ef > 130 && esc_n++ < 4;
+                static int esc_n; if (n == KEY_ESCAPE) down = ef > (editor_mode == 2 ? 380 : 130) && esc_n++ < 4;
             } else if (in_menu || prompt || in_choose) {
                 pulse = (int) ((ticks / 9) & 1);
                 if (in_menu && menu_keys_left > 0) { static int last; if (n == KEY_DOWN) { down = pulse; if (last && !pulse) menu_keys_left--; last = pulse; } }
@@ -247,7 +273,15 @@ _kernel_oserror *_kernel_swi(int no, _kernel_swi_regs *in, _kernel_swi_regs *out
     case SWI_OS_Mouse: { int bx, by, b; mouse_script(&bx, &by, &b);
                          R[0] = scr_x + bx * scr_scale * scr_xmul + 1; R[1] = scr_y + (VIEW_H - 1 - by) * scr_scale * scr_ymul + 1; R[2] = b; return NULL; }
     case SWI_OS_Plot: {
-        int x = R[1] / 2, y = VIEW_H - 1 - R[2] / 2;
+        /* RISC OS only keeps the low 16 bits of a position: anything further
+           than 32767 units away wraps round to the other side.  Do the same
+           here, and say so, because on a real machine it shows as a glitch. */
+        int x = (short) R[1] / 2, y = VIEW_H - 1 - (short) R[2] / 2;
+        if (R[1] < -32768 || R[1] > 32767 || R[2] < -32768 || R[2] > 32767) {
+            static int warned;
+            bad_plots++;
+            if (warned++ < 6) printf("BAD PLOT beyond 16 bits: code %d at %d,%d (level %d, player x=%d)\n", R[0], R[1], R[2], level_no, px >> FP);
+        }
         plots++;
         ptx[0] = ptx[1]; pty[0] = pty[1]; ptx[1] = ptx[2]; pty[1] = pty[2]; ptx[2] = x; pty[2] = y;
         if (R[0] == 4) { curx = x; cury = y; }
@@ -300,7 +334,7 @@ _kernel_oserror *_kernel_swi(int no, _kernel_swi_regs *in, _kernel_swi_regs *out
                 static int was_prompt;
                 frames++;
                 if (getenv("PROGRESS") && frames % 5000 == 0) { printf("  frame %d: level %d x=%d y=%d hearts %d KOs %d baddies beaten %d bosses %d\n", frames, level_no, px >> FP, py >> FP, hearts, kos, st_beaten, bosses); fflush(stdout); }
-                if (in_editor) { ef++; if (ef == 92 || ef == 120) { dump_tag = "editor"; dump_next = 1; } }
+                if (in_editor) { ef++; if (editor_mode == 2 ? (ef == 20 || ef == 189 || ef == 200 || ef == 339 || ef == 360) : (ef == 92 || ef == 120)) { dump_tag = "editor"; dump_next = 1; } }
                 if (!in_menu && !prompt && !in_choose && !in_editor && !in_shop) { static int lastlev, since; if (level_no != lastlev) { lastlev = level_no; since = 0; } if (++since == 150 && getenv("LEVEL_SHOTS")) { dump_tag = "level"; dump_next = 1; } latched = 0; play_frames++; if (play_frames % 420 == 200 && play_frames < 420 * 5) { dump_tag = "play"; dump_next = 1; } }
                 { static int tn; if (turn_t > 0 && turn_t < 12 && tn++ < 40 && tn % 5 == 0) { dump_tag = "turn"; dump_next = 1; } }
                 { static int jn; if (as_mick && in_zone && !on_ground && jn++ % 60 == 30 && jn < 400) { dump_tag = "jet"; dump_next = 1; } }
@@ -335,7 +369,15 @@ int _kernel_oswrch(int ch)
         if (got == need) {
             need = 0;
             if (cmd == 23 && p[0] == 17 && p[1] == 7) { chw = p[3] | (p[4] << 8); chh = p[5] | (p[6] << 8); }
-            if (cmd == 24) { cx0 = (short) (p[0] | (p[1] << 8)) / 2; cy1 = VIEW_H - 1 - (short) (p[2] | (p[3] << 8)) / 2; cx1 = (short) (p[4] | (p[5] << 8)) / 2; cy0 = VIEW_H - 1 - (short) (p[6] | (p[7] << 8)) / 2; }
+            if (cmd == 24) {
+                /* RISC OS ignores a window that is inside out or not wholly on the screen */
+                int l = (short) (p[0] | (p[1] << 8)), bt = (short) (p[2] | (p[3] << 8)), rt = (short) (p[4] | (p[5] << 8)), tp = (short) (p[6] | (p[7] << 8));
+                if (l > rt || bt > tp || l < 0 || bt < 0 || rt > VIEW_W * 2 - 1 || tp > VIEW_H * 2 - 1) {
+                    static int warned;
+                    bad_plots++;
+                    if (warned++ < 6) printf("BAD WINDOW %d,%d to %d,%d (level %d, player x=%d)\n", l, bt, rt, tp, level_no, px >> FP);
+                } else { cx0 = l / 2; cy1 = VIEW_H - 1 - bt / 2; cx1 = rt / 2; cy0 = VIEW_H - 1 - tp / 2; }
+            }
         }
         return ch;
     }
@@ -392,7 +434,7 @@ int main(int argc, char **argv)
     mallopt(M_MMAP_MAX, 0); setvbuf(stdout, NULL, _IOLBF, 0);
     base = argv[1]; srand(argc > 2 ? atoi(argv[2]) : 1);
     if (argc > 3) hero_no = atoi(argv[3]);
-    if (getenv("EDITOR_TEST")) editor_mode = 1;
+    if (getenv("EDITOR_TEST")) editor_mode = atoi(getenv("EDITOR_TEST")) == 2 ? 2 : 1;
     mkdir("/tmp/frames", 0777);
     game_main();
     finish();

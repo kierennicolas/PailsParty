@@ -245,7 +245,19 @@ THE LEVEL MAKER
     * PLAY tries it out straight away.  ESC, then "Stop", comes back.
     * SKY changes the background.  MUSIC changes the tune.
     * CLEAR wipes it (click twice).  EXIT saves and leaves.
-  The last four pieces are the power-ups: star, speed, grow, shrink.
+  The pieces come in three pages, one for each act.  The yellow
+  arrow at the end of the row turns to the next page:
+    1/3  Act 1: ground, coins, Boohaloo, Gray, the bosses, power-ups
+    2/3  Act 2: lava, fireballs, water, bubbles, the two shields,
+         Colby, Taksee, Mega Pail, friends in cages, posters, vortex
+    3/3  Act 3: the other Taksee, The Machine, The Mick, Albert,
+         Mable and Carbs roller locked up, a note, giant Tony, the
+         lucky dip, and the jet-pack pieces (sign, flag, fuel)
+  The Rubber is on every page.  The name of the piece you have picked
+  is shown under the row.
+  For a jet-pack part put a jet sign, then things only The Mick can
+  get past, then the change-back flag.
+  The vortex and giant Tony are ways out, just like the flag.
   A world needs a Start and a Flag.  There can only be one of each.
   If you put a boss in, the flag appears when the boss is beaten.
   The pieces on the bottom two rows are the floor.  Leave a gap to
@@ -351,9 +363,9 @@ THE STORY LEVELS
   A level can be up to 1024 blocks long.
   Each act plays its level 1, 2, 3... until one is missing.  To add a
   level in the middle, rename the later files to make room.
-  The Act 2 and Act 3 pieces work in your own worlds too, but the
-  level maker has no buttons for them yet: type them into the
-  world's text file (Worlds.World1 and so on) in !Edit.
+  The level maker has every one of these pieces (see THE LEVEL
+  MAKER), or you can type them into a world's text file
+  (Worlds.World1 and so on) in !Edit.
 
 THE WINNING TUNE
   When a level is finished the scores come up and a winning tune

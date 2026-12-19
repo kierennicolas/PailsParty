@@ -62,6 +62,7 @@ public class MainActivity extends Activity {
     static final int RATE = 22050;      /* the same as RATE in platform.c */
 
     private static boolean started;
+    private String version = "";        /* shown small in a corner of the screen */
     private GameView view;
     private Thread sound;
     private volatile boolean soundOn;
@@ -78,6 +79,11 @@ public class MainActivity extends Activity {
             copyAssets("game", dir);
         } catch (IOException e) {
             /* the game says what is missing when it starts */
+        }
+        try {
+            version = "v" + getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Exception e) {
+            version = "";
         }
         view = new GameView(this);
         setContentView(view);
@@ -452,6 +458,13 @@ public class MainActivity extends Activity {
             canvas.drawColor(Color.BLACK);
             canvas.drawBitmap(picture, null, where, smooth);
             for (Button b : mouseMode ? making : playing) drawButton(canvas, b);
+
+            /* which build this is, small and faint in the bottom left corner */
+            words.setTextAlign(Paint.Align.LEFT);
+            words.setColor(Color.argb(150, 255, 255, 255));
+            words.setTextSize(getHeight() / 45f);
+            canvas.drawText(version, getHeight() / 90f, getHeight() - getHeight() / 90f, words);
+            words.setTextAlign(Paint.Align.CENTER);
 
             if (message != null) {
                 canvas.drawColor(Color.argb(200, 0, 0, 0));

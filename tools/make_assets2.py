@@ -83,15 +83,21 @@ def character(name, height):
                 c[y][x + off] = (r, g, b)
     return c
 
-# Drawings that face left on the paper.  The game expects each small walking
-# picture to face right (it makes the left-facing one itself by flipping),
-# so these are turned round.  The big pictures stay exactly as drawn.
+# Drawings that face left on the paper.  The game expects every picture of
+# a character to face right (it makes the left-facing walking picture itself
+# by flipping), so these are turned round, small and big alike.
 FACES_LEFT = {"tony"}
+
+def turned(who, c):
+    return [row[::-1] for row in c] if who in FACES_LEFT else c
 
 def walking(who):
     """The small picture used for walking about, facing right."""
-    c = character(who, SMALL[who])
-    return [row[::-1] for row in c] if who in FACES_LEFT else c
+    return turned(who, character(who, SMALL[who]))
+
+def portrait(who):
+    """The big picture used on the choosing page, in the comics and so on."""
+    return turned(who, character(who, BIG))
 
 SMALL = {"wand": 56, "monnieman": 46, "mable": 66, "box": 52, "boohaloo": 56, "gray": 56,
          "carbs": 64, "tony": 48, "flapjack": 42, "colby": 62, "mick": 56, "albert": 56}
@@ -353,7 +359,7 @@ SPRITES = []
 for who in ("wand", "monnieman", "mable", "box", "boohaloo", "gray"):
     SPRITES.append((NAME[who], walking(who)))
 for who in ("wand", "monnieman", "mable", "box", "boohaloo", "gray", "pail"):
-    SPRITES.append((NAME[who] + "_big", character(who, BIG)))
+    SPRITES.append((NAME[who] + "_big", portrait(who)))
 SPRITES += [("radio", radio()), ("heart", heart()), ("shield", shield()),
             ("star", star()), ("fast", fast()),
             ("grow", arrow_badge(True, (72, 184, 72), (16, 80, 24))),
@@ -469,7 +475,7 @@ def bolt():
     return c
 
 for who in ("carbs", "tony", "flapjack", "colby", "taksee"):
-    SPRITES.append((NAME[who] + "_big", character(who, BIG)))
+    SPRITES.append((NAME[who] + "_big", portrait(who)))
 for who in ("carbs", "tony", "flapjack", "colby"):
     SPRITES.append((NAME[who], walking(who)))
 SPRITES += [("fireshield", orb((255, 136, 24), (232, 56, 16), (112, 16, 0), True)),
@@ -531,7 +537,7 @@ def floor_tile(top):
     return c
 
 for who in ("mick", "albert"):
-    SPRITES.append((NAME[who] + "_big", character(who, BIG)))
+    SPRITES.append((NAME[who] + "_big", portrait(who)))
     SPRITES.append((NAME[who], walking(who)))
 SPRITES += [("gun", gun()), ("boot", boot()), ("slug", slug()), ("note", note()),
             ("cityground", city_tile(True)), ("cityearth", city_tile(False)),

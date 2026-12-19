@@ -478,6 +478,8 @@ static int opt_mini = 1;
 #define FB_FLIGHT  150                 /* how long it is in the air          */
 #define CUT_TIME   280                 /* Pail climbing into his machine     */
 static int act = 1;                    /* which act is being played          */
+static int fist_shoves;                /* a punch knocks you back (Act 3's
+                                          Taksee) instead of hurting          */
 static int friends;                    /* friends freed: bit 0 Carbs roller,
                                           bit 1 Tony, bit 2 Flapjack         */
 static int elem;                       /* 0 none, 1 fire shield, 2 water shield */
@@ -1464,8 +1466,20 @@ static void load_sprites(void)
 /* 0,0 at the top left)                                               */
 /* ------------------------------------------------------------------ */
 
+/* RISC OS only takes positions up to 32767 (16383 dots at two units a
+   dot).  Something a long way off - the machine at the far end of a long
+   level, say - would wrap round and smear across the screen, so nothing
+   is ever plotted outside the picture. */
+#define FAR_OFF 4000
+
 static void rect(int x, int y, int w, int h, unsigned int colour)
 {
+    if (w <= 0 || h <= 0) return;
+    if (x >= VIEW_W || y >= VIEW_H || x < -FAR_OFF || y < -FAR_OFF) return;
+    if (x < 0) { w += x; x = 0; }       /* trim it to the picture */
+    if (y < 0) { h += y; y = 0; }
+    if (w > VIEW_W - x) w = VIEW_W - x;
+    if (h > VIEW_H - y) h = VIEW_H - y;
     if (w <= 0 || h <= 0) return;
     set_colour(colour, 0);
     plot(4, x * buf_xmul, (VIEW_H - y - h) * buf_ymul);
@@ -1481,6 +1495,9 @@ static void frame(int x, int y, int w, int h, int edge,
 
 static void circle(int x, int y, int radius)      /* in the current colour */
 {
+    if (radius <= 0 || radius > FAR_OFF) return;
+    if (x + radius < 0 || x - radius >= VIEW_W) return;
+    if (y + radius < 0 || y - radius >= VIEW_H) return;
     plot(4, x * buf_xmul, (VIEW_H - y) * buf_ymul);
     plot(157, (x + radius) * buf_xmul, (VIEW_H - y) * buf_ymul);
 }
@@ -1488,6 +1505,14 @@ static void circle(int x, int y, int radius)      /* in the current colour */
 static void triangle(int x1, int y1, int x2, int y2, int x3, int y3,
                      unsigned int colour)
 {
+    if ((x1 < 0 && x2 < 0 && x3 < 0)
+        || (x1 >= VIEW_W && x2 >= VIEW_W && x3 >= VIEW_W)) return;
+    if ((y1 < 0 && y2 < 0 && y3 < 0)
+        || (y1 >= VIEW_H && y2 >= VIEW_H && y3 >= VIEW_H)) return;
+    if (x1 < -FAR_OFF || x2 < -FAR_OFF || x3 < -FAR_OFF
+        || x1 > FAR_OFF || x2 > FAR_OFF || x3 > FAR_OFF) return;
+    if (y1 < -FAR_OFF || y2 < -FAR_OFF || y3 < -FAR_OFF
+        || y1 > FAR_OFF || y2 > FAR_OFF || y3 > FAR_OFF) return;
     set_colour(colour, 0);
     plot(4, x1 * buf_xmul, (VIEW_H - y1) * buf_ymul);
     plot(4, x2 * buf_xmul, (VIEW_H - y2) * buf_ymul);
@@ -1652,6 +1677,8 @@ static void put_fit(int kind, int x, int y, int maxw, int maxh)
 static void text2(int x, int y, int w, int h, unsigned int colour,
                   const char *s)
 {
+    if (x >= VIEW_W || y >= VIEW_H || y <= -h) return;      /* out of sight */
+    if (x <= -w * (int) strlen(s)) return;
     vdu(23); vdu(17); vdu(7); vdu(6);             /* set letter size */
     vdu(w & 255); vdu(w >> 8);
     vdu(h & 255); vdu(h >> 8);
@@ -2513,6 +2540,8 @@ static void draw_baddie(const Baddie *b, int cam)
     int kind = v->kind, wider = 0, taller = 0;
     int cx = (b->x >> FP) + b->w / 2 - cam, feet = (b->y >> FP) + b->h;
 
+    if (cx < -400 || cx > VIEW_W + 400) return;     /* nowhere near the screen */
+
     /* (Colby was drawn facing left, everyone else facing right) */
     if ((b->dir < 0) != (b->type == B_COLBY)) kind = left_of(kind);
 
@@ -3098,6 +3127,9 @@ static void build_level(int n)
     }
     level_no = n;
     unmick();
+    fist_shoves = act == 3;             /* and in any world with Act 3's Taksee */
+    for (i = 0; i < baddies; i++)
+        if (baddie[i].type == B_TAKSEE2) fist_shoves = 1;
     {                                   /* where are the jet-pack parts? */
         int open = 0;
         for (c = 0; c < MAX_COLS; c++) {
@@ -3505,7 +3537,7 @@ static void move_shots(Shot *list, int count, int from_player,
             }
         } else if (cx >= hx0 - 4 && cx <= hx1 + 4
                    && cy >= hy0 - 2 && cy <= hy1 + 2) {
-            if (s->kind == S_FIST && act == 3) {
+            if (s->kind == S_FIST && fist_shoves) {
                 /* Act 3: Taksee's punch does not hurt - it sends you
                    flying five blocks */
                 if (shove_t == 0 && p_star == 0) {
@@ -5651,32 +5683,79 @@ static void shop(void)
 #define GRID_Y     4
 #define WORLDS     6
 
-typedef struct { int ch; int kind; const char *name; } Piece;
+/* A piece for the level maker.  "kind" is its picture.  In the row of
+   pieces to choose from, most are simply squeezed into their square;
+   the ones that need drawing specially say how big to draw them there
+   ("size", the width of one block) and where ("dx", "dy"). */
+typedef struct {
+    int ch; int kind; const char *name;
+    int size, dx, dy;
+} Piece;
 
-#define PIECES 18
+/* The pieces come in three pages, one for each act.  The rubber is on
+   every page, and the last square of the row turns the page. */
+#define PIECES   45
+#define PAGES    3
+#define SLOTS    19           /* squares in the row */
+#define SLOT_W   33
+static const int page_start[PAGES + 1] = { 1, 18, 33, PIECES };
+static const char *const page_name[PAGES] = {
+    "Act 1 pieces", "Act 2: lava, water, new baddies",
+    "Act 3: jet packs, friends, The Machine"
+};
 static const Piece piece[PIECES] = {
-    { ' ', -1,         "Rubber - rubs things out" },
-    { '#', S_GROUND,   "Ground" },
-    { '=', S_PLANK,    "Plank" },
-    { 'R', S_ROOF,     "Roof" },
-    { 'o', S_COIN,     "Coin" },
-    { 'h', S_HEART,    "Heart" },
-    { '^', S_SPIKES,   "Spikes" },
-    { 'C', S_CHECK,    "Checkpoint" },
-    { 'P', -2,         "Start - where you begin" },
-    { 'F', S_FLAG,     "Flag - the finish" },
-    { 'B', S_BOO,      "Crazy Boohaloo" },
-    { 'G', S_GRAY,     "Gray" },
-    { 'T', S_BOO_BIG,  "Giant Boohaloo (boss)" },
-    { 'K', S_PAIL_BIG, "Pail (boss)" },
-    { '*', S_STAR,     "Star - can't be hurt" },
-    { '>', S_FAST,     "Super speed" },
-    { '+', S_GROW,     "Grow - twice the size" },
-    { '-', S_SHRINK,   "Shrink - go mini" }
+    { ' ', -1,           "Rubber - rubs things out", 0, 0, 0 },
+    /* ---- Act 1 ---- */
+    { '#', S_GROUND,     "Ground", 0, 0, 0 },
+    { '=', S_PLANK,      "Plank", 0, 0, 0 },
+    { 'R', S_ROOF,       "Roof", 0, 0, 0 },
+    { 'o', S_COIN,       "Coin", 0, 0, 0 },
+    { 'h', S_HEART,      "Heart", 0, 0, 0 },
+    { '^', S_SPIKES,     "Spikes", 0, 0, 0 },
+    { 'C', S_CHECK,      "Checkpoint", 0, 0, 0 },
+    { 'P', -2,           "Start - where you begin", 0, 0, 0 },
+    { 'F', S_FLAG,       "Flag - the finish", 0, 0, 0 },
+    { 'B', S_BOO,        "Crazy Boohaloo", 0, 0, 0 },
+    { 'G', S_GRAY,       "Gray", 0, 0, 0 },
+    { 'T', S_BOO_BIG,    "Giant Boohaloo (boss)", 0, 0, 0 },
+    { 'K', S_PAIL_BIG,   "Pail (boss)", 0, 0, 0 },
+    { '*', S_STAR,       "Star - can't be hurt", 0, 0, 0 },
+    { '>', S_FAST,       "Super speed", 0, 0, 0 },
+    { '+', S_GROW,       "Grow - twice the size", 0, 0, 0 },
+    { '-', S_SHRINK,     "Shrink - go mini", 0, 0, 0 },
+    /* ---- Act 2 ---- */
+    { 'L', S_LAVA,       "Lava - it burns!", 0, 0, 0 },
+    { 'f', S_LAVA,       "Lava with fireballs", 18, 3, 10 },
+    { 'J', S_FIRESH,     "Fire shield", 0, 0, 0 },
+    { 'W', -1,           "Water - 15 secs of air", 22, 1, 4 },
+    { 'b', -1,           "Air bubbles (in water)", 22, 1, 4 },
+    { '~', -1,           "Puddle", 24, 0, 2 },
+    { 'A', S_WATERSH,    "Water shield", 0, 0, 0 },
+    { 'Y', S_COLBY,      "Colby", 0, 0, 0 },
+    { 'X', S_TAKSEE_BIG, "Taksee (boss)", 0, 0, 0 },
+    { 'M', S_PAIL_BIG,   "Mega Pail (boss)", 4, 3, 22 },
+    { '1', -1,           "Carbs roller in a cage", 12, 5, 13 },
+    { '2', -1,           "Tony in a cage", 12, 5, 13 },
+    { '3', -1,           "Flapjack in a cage", 12, 5, 13 },
+    { 'w', -1,           "Wanted poster", 6, 9, 22 },
+    { 'V', -1,           "Vortex - a way out", 8, 8, 20 },
+    /* ---- Act 3 ---- */
+    { 'Z', S_TAKSEE_BIG, "Taksee, ground puncher", 0, 0, 0 },
+    { 'D', S_PAIL_BIG,   "The Machine (last boss)", 4, 4, 22 },
+    { '4', S_MICK,       "The Mick, to be found", 0, 0, 0 },
+    { '5', S_ALBERT_L,   "Albert (100 coins)", 0, 0, 0 },
+    { '6', -1,           "Mable, locked up", 12, 5, 13 },
+    { '7', -1,           "Carbs roller, locked up", 12, 5, 13 },
+    { 'n', S_NOTE,       "A note", 0, 0, 0 },
+    { 'O', S_TONY_BIG,   "Giant Tony - a way out", 0, 0, 0 },
+    { '?', -1,           "Lucky dip power-up", 24, 0, 2 },
+    { 'j', -1,           "Jet sign: TAB = The Mick", 10, 5, 17 },
+    { 'e', -1,           "Change-back flag", 14, 5, 14 },
+    { 'u', -1,           "Jet fuel can", 24, 0, 2 }
 };
 
 static char emap[ROWS][EDIT_COLS + 1];
-static int  e_theme, e_music, e_scroll, e_piece = 1, e_world;
+static int  e_theme, e_music, e_scroll, e_piece = 1, e_page, e_world;
 static int  e_mx, e_my;
 static const char *e_note;
 static int  e_note_until;
@@ -5762,9 +5841,131 @@ static void place(int ch, int c, int row)
     emap[row][c] = (char) ch;
 }
 
-static int piece_kind(int i)
+/* Draw piece i in the square whose top left corner is (x, y) and which
+   is s dots across.  Everything is drawn the size it really is in the
+   game (where a block is 32 dots), so tall things stick out of the top
+   of their square, just as they will in the level. */
+static void draw_piece(int i, int x, int y, int s)
 {
-    return piece[i].kind == -2 ? hero[hero_no].small : piece[i].kind;
+    int ch = piece[i].ch, kind = piece[i].kind, k, w, h;
+    int thin = s >= 16 ? 2 : 1;
+#define E(v) ((v) * s / TILE)
+
+    switch (ch) {
+        case 'P':                           /* whoever is playing */
+            kind = hero[hero_no].small;
+            /* fall through */
+        case 'B': case 'G': case 'T': case 'K': case 'Y': case 'X': case 'Z':
+            w = E(spr[kind].w); h = E(spr[kind].h);
+            put_box(kind, x, y + s - h, w, h);
+            if (ch == 'Z')                  /* he thumps the ground */
+                rect(x - E(6), y + s - thin, w + E(12), thin, YELLOW);
+            return;
+        case 'M':                           /* twice the size, in his machine */
+            w = E(spr[kind].w * 2); h = E(spr[kind].h * 2);
+            rect(x - E(12), y + s - h - E(16), E(7), h / 2 + E(20), 0x80787000u);
+            rect(x + w + E(5), y + s - h - E(16), E(7), h / 2 + E(20), 0x80787000u);
+            put_box(kind, x, y + s - h - E(6), w, h);
+            rect(x - E(14), y + s - h * 2 / 5, w + E(28), h * 2 / 5 - E(12),
+                 0x80787000u);
+            rect(x - E(14), y + s - E(18), w + E(28), E(18), 0x50484800u);
+            return;
+        case 'D':                           /* the mass destruction machine */
+            w = E(spr[kind].w * 2); h = E(spr[kind].h * 2);
+            put_box(kind, x + w / 8, y + s - h - thin, w * 3 / 4, h * 3 / 4);
+            rect(x - E(10), y + s - h / 2, w + E(20), h / 2 - E(22), 0x60585800u);
+            rect(x - E(10), y + s - h / 2, w + E(20), E(7), 0xA8A0A000u);
+            rect(x - E(16), y + s - E(24), w + E(32), E(24), 0x30303000u);
+            for (k = 0; k < 2; k++) {       /* miniguns */
+                rect(x - E(46), y + s - E(k ? 116 : 28), E(34), E(11),
+                     0x90909000u);
+                rect(x + w + E(12), y + s - E(k ? 116 : 28), E(34), E(11),
+                     0x90909000u);
+            }
+            return;
+        case 'f':                           /* lava that fireballs leap from */
+            put_box(S_LAVA, x, y, s, s);
+            put_box(S_FIREBALL, x + s / 6, y - s / 2, s * 2 / 3, s * 2 / 3);
+            return;
+        case 'W': case 'b':                 /* water; air bubbles */
+            rect(x, y, s, s, 0xC0602000u);
+            rect(x, y, s, thin + 1, 0xFFD09000u);
+            if (ch == 'b') {
+                put_box(S_BUBBLE, x + E(4), y + E(18), E(10), E(10));
+                put_box(S_BUBBLE, x + E(17), y + E(7), E(10), E(10));
+            }
+            return;
+        case '~':                           /* a puddle */
+            rect(x, y + E(25), s, s - E(25), 0xC0602000u);
+            rect(x + E(8), y + E(26), E(12), thin, 0xFFD09000u);
+            return;
+        case 'J': case 'A':                 /* the shields, on their stands */
+            rect(x + E(8), y + E(26), E(16), s - E(26), GREY);
+            put_box(kind, x + E(2), y - E(4), E(28), E(28));
+            return;
+        case '1': case '2': case '3': case '6': case '7':   /* in a cage */
+            k = ch == '6' ? H_MABLE : ch == '7' ? H_CARBS : OLD_HEROES + ch - '1';
+            put_fit(hero[k].small, x - E(6), y - E(26), E(44), E(56));
+            put_box(S_CAGE, x - E(8), y - E(32), E(48), E(64));
+            return;
+        case 'w':                           /* a wanted poster */
+            frame(x + s / 2 - E(62), y + s - E(138), E(124), E(132), thin,
+                  0x20406000u, 0xA8D8E800u);
+            rect(x + s / 2 - E(34), y + s - E(112), E(68), E(62), 0xD0F0F800u);
+            put_fit(hero[hero_no].small, x + s / 2 - E(30), y + s - E(110),
+                    E(60), E(58));
+            return;
+        case 'V':                           /* Gray's vortex */
+            draw_vortex(x + s / 2, y - E(30), E(40) > 4 ? E(40) : 4, now());
+            return;
+        case 'O':                           /* Tony, as big as a house */
+            put_box(kind, x + s / 2 - E(72), y + s - E(192), E(144), E(192));
+            return;
+        case '4': case '5':                 /* friends waiting to be found */
+            w = E(spr[kind].w); h = E(spr[kind].h);
+            put_box(kind, x + s / 2 - w / 2, y + s - h, w, h);
+            return;
+        case 'n':                           /* a note on the floor */
+            put_box(kind, x + E(4), y + E(12), E(24), E(20));
+            return;
+        case '?':                           /* a lucky dip */
+            frame(x + E(3), y + E(3), E(26), E(26), thin, BLACK, YELLOW);
+            rect(x + E(12), y + E(8), E(8), E(4), BLACK);
+            rect(x + E(16), y + E(8), E(4), E(10), BLACK);
+            rect(x + E(13), y + E(15), E(6), E(4), BLACK);
+            rect(x + E(13), y + E(21), E(5), E(4), BLACK);
+            return;
+        case 'j':                           /* a jet sign */
+            rect(x + E(14), y - E(4), E(4), E(36), 0x30506000u);
+            frame(x - E(8), y - E(52), E(48), E(50), thin, BLACK, YELLOW);
+            put_fit(S_MICK, x - E(4), y - E(49), E(40), E(30));
+            return;
+        case 'e':                           /* the change-back flag */
+            rect(x + E(14), y - E(32), E(4) > 0 ? E(4) : 1, E(64), GREY);
+            for (k = 0; k < 6; k++)
+                rect(x + E(18) + (k % 3) * E(10), y - E(32) + (k / 3) * E(10),
+                     E(10), E(10), ((k + k / 3) & 1) ? WHITE : 0xE0802000u);
+            return;
+        case 'u':                           /* a can of jet fuel */
+            frame(x + E(6), y + E(6), E(20), E(24), thin, BLACK, RED);
+            rect(x + E(12), y + E(1), E(8), E(6), BLACK);
+            rect(x + E(11), y + E(14), E(10), E(4), YELLOW);
+            return;
+        default:
+            break;
+    }
+    if (kind >= 0) put_box(kind, x, y, s, s);
+#undef E
+}
+
+/* Which of the pieces is this letter in a level?  0 if it is none. */
+static int piece_for(int ch)
+{
+    int i;
+
+    for (i = 1; i < PIECES; i++)
+        if (piece[i].ch == ch) return i;
+    return 0;
 }
 
 static void button(int n, const char *label)
@@ -5782,10 +5983,12 @@ static void paint_editor(void)
     theme = e_theme;
     backdrop(e_scroll * CELL, t);
 
-    /* the world, drawn three-quarters size */
+    /* the world, drawn three-quarters size (starting a little way off
+       each side, so that wide things do not pop in and out at the edges) */
     clip_to(GRID_X, GRID_Y, SEEN * CELL, ROWS * CELL);
     for (row = 0; row < ROWS; row++) {
-        for (c = 0; c < SEEN && c + e_scroll < EDIT_COLS; c++) {
+        for (c = -6; c < SEEN + 6; c++) {
+            if (c + e_scroll < 0 || c + e_scroll >= EDIT_COLS) continue;
             ch = emap[row][c + e_scroll];
             if (ch == ' ') continue;
             x = GRID_X + c * CELL;
@@ -5794,15 +5997,8 @@ static void paint_editor(void)
                 put_box(earth_kind(), x, y, CELL, CELL);
                 continue;
             }
-            for (i = 1; i < PIECES; i++)
-                if (piece[i].ch == ch) break;
-            if (i == PIECES) continue;
-            kind = piece_kind(i);
-            if (ch == 'P' || ch == 'B' || ch == 'G' || ch == 'T' || ch == 'K')
-                put_box(kind, x, y + CELL - spr[kind].h * CELL / TILE,
-                        spr[kind].w * CELL / TILE, spr[kind].h * CELL / TILE);
-            else
-                put_box(kind, x, y, CELL, CELL);
+            i = piece_for(ch);
+            if (i != 0) draw_piece(i, x, y, CELL);
         }
     }
     unclip();
@@ -5826,17 +6022,32 @@ static void paint_editor(void)
     rect(GRID_X + e_scroll * SEEN * CELL / EDIT_COLS, 365,
          SEEN * SEEN * CELL / EDIT_COLS, 3, YELLOW);
 
-    /* the pieces to choose from */
+    /* the pieces to choose from: the rubber, this page's pieces, and a
+       last square that turns to the next page */
     rect(0, 370, VIEW_W, VIEW_H - 370, NAVY);
-    for (i = 0; i < PIECES; i++) {
-        x = 6 + i * 35;
-        frame(x, 374, 33, 40, 3, i == e_piece ? YELLOW : BLACK,
+    for (c = 0; c < SLOTS; c++) {
+        x = 6 + c * SLOT_W;
+        i = c == 0 ? 0 : page_start[e_page] + c - 1;
+        if (c == SLOTS - 1) {           /* MORE */
+            frame(x, 374, 31, 40, 3, BLACK, 0x70503000u);
+            triangle(x + 9, 379, x + 9, 395, x + 23, 387, YELLOW);
+            sprintf(line, "%d/%d", e_page + 1, PAGES);
+            text2(x + 4, 397, 8, 16, WHITE, line);
+            continue;
+        }
+        if (c != 0 && i >= page_start[e_page + 1]) continue;   /* an empty square */
+        frame(x, 374, 31, 40, 3, i == e_piece ? YELLOW : BLACK,
               i == e_piece ? 0xF0D0A000u : 0xA0787000u);
         if (i == 0) {                   /* the rubber is a pink block */
-            rect(x + 7, 384, 19, 20, 0xC0B0FF00u);
-            rect(x + 7, 398, 19, 6, 0xE0907000u);
+            rect(x + 6, 384, 19, 20, 0xC0B0FF00u);
+            rect(x + 6, 398, 19, 6, 0xE0907000u);
+        } else if (piece[i].size != 0) {
+            clip_to(x + 3, 377, 25, 34);
+            draw_piece(i, x + 3 + piece[i].dx, 380 + piece[i].dy, piece[i].size);
+            unclip();
         } else {
-            put_fit(piece_kind(i), x + 4, 380, 25, 28);
+            kind = piece[i].kind == -2 ? hero[hero_no].small : piece[i].kind;
+            put_fit(kind, x + 3, 380, 25, 28);
         }
     }
     if (e_note != NULL && t - e_note_until < 0)
@@ -5865,7 +6076,7 @@ static void edit_world(int n)
 
     open_world(n);
     wait_release();
-    note("Left button draws. Right button rubs out.");
+    note("Left draws. Right rubs out. Arrow = more.");
     e_note_until = now() + 700;
     for (;;) {
         t = now();
@@ -5906,9 +6117,20 @@ static void edit_world(int n)
                 else if (buttons & 1) place(' ', c + e_scroll, row);
             }
         } else if (click && e_my >= 374 && e_my < 414 && e_mx >= 6) {
-            /* choosing a piece */
-            c = (e_mx - 6) / 35;
-            if (c < PIECES) { e_piece = c; effect(0, 149, 1); }
+            /* choosing a piece, or turning to the next page of them */
+            c = (e_mx - 6) / SLOT_W;
+            if (c == SLOTS - 1) {
+                e_page = (e_page + 1) % PAGES;
+                note(page_name[e_page]);
+                effect(0, 149, 1); effect(4, 177, 1);
+            } else if (c == 0) {
+                e_piece = 0;
+                effect(0, 149, 1);
+            } else if (c < SLOTS - 1
+                       && page_start[e_page] + c - 1 < page_start[e_page + 1]) {
+                e_piece = page_start[e_page] + c - 1;
+                effect(0, 149, 1);
+            }
         } else if (click && e_my >= 448 && e_my < 476 && e_mx >= 10) {
             b = (e_mx - 10) / 104;
         }

@@ -303,6 +303,7 @@ static volatile int paused, finished;
 static long long time_lost;             /* microseconds spent paused */
 
 #ifdef HOST_TEST
+static long host_bad_plots;             /* positions RISC OS could not have taken */
 static long long pretend_us = 1000000;  /* the test runs on a pretend clock */
 static void host_frame(void);
 static long long micros(void) { return pretend_us; }
@@ -440,6 +441,17 @@ _kernel_oserror *_kernel_swi(int no, _kernel_swi_regs *in, _kernel_swi_regs *out
 
     case SWI_OS_Plot: {
         int x = R[1] / 2, y = VIEW_H - 1 - R[2] / 2;
+#ifdef HOST_TEST
+        /* RISC OS keeps only the low 16 bits of a position.  With WRAP16
+           set the test does the same, to show what the Acorn would show. */
+        if (R[1] < -32768 || R[1] > 32767 || R[2] < -32768 || R[2] > 32767) {
+            host_bad_plots++;
+            if (getenv("WRAP16") != NULL) {
+                x = (short) R[1] / 2;
+                y = VIEW_H - 1 - (short) R[2] / 2;
+            }
+        }
+#endif
         ptx[0] = ptx[1]; pty[0] = pty[1];
         ptx[1] = ptx[2]; pty[1] = pty[2];
         ptx[2] = x; pty[2] = y;
@@ -549,9 +561,11 @@ _kernel_oserror *_kernel_swi(int no, _kernel_swi_regs *in, _kernel_swi_regs *out
                 frames++;
                 pthread_mutex_unlock(&front_lock);
                 /* tell the touch screen which of the game's extras are in reach:
-                   1 The Mick has been found, 2 standing at a jet pad,
+                   1 The Mick can be used (found in Act 3, or at a jet sign in
+                   any level, home-made worlds too), 2 standing at a jet pad,
                    4 double force bought, 8 double force ready to switch on */
-                hints = (act == 3 && (friends & 8) ? 1 : 0) | (pad_near ? 2 : 0)
+                hints = ((act == 3 && (friends & 8)) || pad_near || as_mick ? 1 : 0)
+                      | (pad_near ? 2 : 0)
                       | (force_packs > 0 || force_hits > 0 ? 4 : 0)
                       | (force_packs > 0 && force_hits == 0 ? 8 : 0);
                 return NULL;
@@ -787,6 +801,8 @@ JNIEXPORT jstring JNICALL JAVA(nativeMessage)(JNIEnv *env, jclass c)
 /* "mash" presses keys and moves the mouse at random.                  */
 /* ------------------------------------------------------------------ */
 static int host_mash, host_frames = 1500, host_tick, host_shots;
+static const char *host_seq;            /* "seq" mode: one letter for each key tap */
+static int host_edit;                   /* "edit" mode: then scribble in the level maker */
 static long host_loud, host_samples;
 static int host_peak;
 
@@ -813,7 +829,47 @@ static void host_frame(void)            /* once for every picture */
     char name[64];
     int i = host_tick++, k;
 
-    if (host_mash) {
+    if (host_seq != NULL) {
+        /* Each letter is a key held for 10 pictures then let go for 40:
+           U D L R, S = SPACE, X, E = ESCAPE, T = TAB, W = just wait.
+           A capital-free ">" or "<" holds RIGHT or LEFT for 120 pictures.
+           A picture is saved at the end of every step. */
+        static int step, at;
+        int n = (int) strlen(host_seq), c, k = 0, hold, len;
+        if (step >= n) {
+            if (!host_edit) pp_exit(0);
+            host_seq = NULL;            /* now in the level maker: start scribbling */
+            return;
+        }
+        c = host_seq[step];
+        k = c == 'U' ? KEY_UP : c == 'D' ? KEY_DOWN : c == 'L' || c == '<' ? KEY_LEFT
+          : c == 'R' || c == '>' ? KEY_RIGHT : c == 'S' ? KEY_SPACE : c == 'X' ? KEY_X
+          : c == 'E' ? KEY_ESCAPE : c == 'T' ? KEY_TAB : 0;
+        hold = c == '<' || c == '>' ? 120 : 10;
+        len = c == '<' || c == '>' ? 121 : 50;
+        if (k) key_down[k] = (unsigned char) (at < hold);
+        if (++at >= len) {
+            sprintf(name, "seq_%02d_%c.ppm", step, c == '<' ? 'l' : c == '>' ? 'r' : c);
+            save_ppm(name);
+            if (k) key_down[k] = 0;
+            at = 0;
+            step++;
+        }
+        return;
+    }
+    if (host_edit) {
+        /* Random mouse work in the level maker: mostly drawing on the
+           world, often picking a piece or turning the page, now and then
+           scrolling along.  The buttons along the bottom are left alone. */
+        if (i % 3 == 0) {
+            mouse_x = rand() % VIEW_W;
+            mouse_y = rand() % 3 == 0 ? 376 + rand() % 36 : 4 + rand() % 360;
+            if (rand() % 4 == 0) mouse_x = 606 + rand() % 28;       /* the arrow */
+            mouse_buttons = rand() % 2 ? 4 : rand() % 5 == 0 ? 1 : 0;
+            key_down[KEY_RIGHT] = (unsigned char) (rand() % 6 == 0);
+            key_down[KEY_LEFT] = (unsigned char) (rand() % 9 == 0);
+        }
+    } else if (host_mash) {
         if (i % 4 == 0) {
             k = keys[rand() % (int) (sizeof keys / sizeof keys[0])];
             key_down[k] = (unsigned char) (rand() % 3 == 0);
@@ -834,6 +890,7 @@ static void host_frame(void)            /* once for every picture */
         if (sound_out[k] != 0) host_loud++;
         host_samples++;
     }
+    if (i >= host_frames) pp_exit(0);
     if (i % (host_frames / 10) == host_frames / 10 - 1 && host_shots < 10) {
         sprintf(name, "host_%02d.ppm", host_shots++);
         save_ppm(name);
@@ -845,6 +902,8 @@ int main(int argc, char **argv)
 {
     if (argc < 2) return 2;
     if (argc > 2) host_mash = strcmp(argv[2], "mash") == 0;
+    if (argc > 3 && strcmp(argv[2], "seq") == 0) { host_seq = argv[3]; argc = 3; }
+    if (argc > 2 && strcmp(argv[2], "edit") == 0) { host_seq = "WWDDSWSW"; host_edit = 1; }
     if (argc > 3) host_frames = atoi(argv[3]);
     if (argc > 4) srand((unsigned) atoi(argv[4]));
     if (host_frames < 10) host_frames = 10;
@@ -857,8 +916,9 @@ int main(int argc, char **argv)
            (unsigned long) arena_used, (void *) &anchor);
 #endif
     if (last_message[0]) printf("the game said: %s", last_message);
+    printf("positions beyond what RISC OS can take: %ld\n", host_bad_plots);
     if (last_message[0]) return 1;                  /* the game gave up */
-    if (host_mash) return 0;                        /* random keys may choose "Quit" early */
+    if (host_mash || host_seq != NULL || host_edit) return 0;   /* random keys may choose "Quit" early */
     return frames > 100 && host_loud > 0 ? 0 : 1;   /* it must have drawn and made sound */
 }
 #endif

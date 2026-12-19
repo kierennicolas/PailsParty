@@ -60,18 +60,22 @@ corners.
 The small word on each button is the key that the game's own messages talk
 about, so "SPACE to choose" means the JUMP button.
 
-**MICK** only appears in Act 3 once The Mick has been found, and lights up
-when you are standing at a jet-pack sign. **x2** only appears when you have
-bought double force in the shop.
+**MICK** appears in Act 3 once The Mick has been found, and at any jet-pack
+sign (in home-made worlds too); it lights up when you are standing at one.
+**x2** only appears when you have bought double force in the shop.
+
+The version number is shown, small, in the bottom left corner of the
+screen, so you can always tell which build is installed.
 
 Tapping the middle of the picture does the same as **JUMP**, so you can tap
 to carry on through the comics.
 
 In the **level maker** your finger is the mouse: touch a piece in the row
 along the bottom, then touch or drag on the level to draw with it. The
-first piece is the Rubber, which rubs things out. PLAY, SAVE, SKY, MUSIC,
-CLEAR and EXIT are buttons you touch. Small arrows at the edges of the
-screen scroll along the level.
+first piece is the Rubber, which rubs things out, and the yellow arrow at
+the end of the row turns to the next page of pieces (one page for each
+act). PLAY, SAVE, SKY, MUSIC, CLEAR and EXIT are buttons you touch. Small
+arrows at the edges of the screen scroll along the level.
 
 A Bluetooth keyboard or game controller works too (arrows or d-pad, Space
 or A to jump, X to fire, Tab or L1 for The Mick, Alt or R1 for double
