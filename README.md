@@ -26,7 +26,8 @@ The newest build of both versions is always on the
    **Install**. (Play Protect may ask to scan the app first, because it
    does not come from the Play Store.)
 3. Later builds install over the top and keep saved games and home-made
-   worlds.
+   worlds, as long as the signing key described under "How a build happens"
+   is set up. Without it, Android asks for the old app to be removed first.
 
 ### RISC OS
 
