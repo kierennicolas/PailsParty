@@ -56,6 +56,7 @@ jobs:
           cd "$RUNNER_TEMP"
           ./pp_host "$RUNNER_TEMP/game" play 3000
           ./pp_host "$RUNNER_TEMP/game" mash 20000 12
+          echo "Self-test on Linux, 64-bit: passed" > "$RUNNER_TEMP/details.txt"
           # and once more as a 32-bit program, as on an older phone or tablet
           # (skipped if the 32-bit compiler cannot be fetched)
           if sudo apt-get install -y -q gcc-multilib > /dev/null 2>&1 ||
@@ -65,8 +66,10 @@ jobs:
             rm -rf "$RUNNER_TEMP/game" && cp -r "$GITHUB_WORKSPACE/riscos/!PailsParty" "$RUNNER_TEMP/game"
             cd "$RUNNER_TEMP"
             ./pp_host32 "$RUNNER_TEMP/game" play 3000
+            echo "Self-test on Linux, 32-bit: passed" >> "$RUNNER_TEMP/details.txt"
           else
             echo "32-bit test skipped"
+            echo "Self-test on Linux, 32-bit: not run (no 32-bit compiler on the build machine)" >> "$RUNNER_TEMP/details.txt"
           fi
 
       - name: Make the RISC OS zip
@@ -106,7 +109,7 @@ jobs:
             if [ -n "$ndk" ]; then break; fi
           done
           echo "NDK: ${ndk:-the Android plugin will fetch its own}"
-          echo "NDK ${ndk:-chosen by the Android plugin}, $(java -version 2>&1 | head -1)" > "$RUNNER_TEMP/details.txt"
+          echo "NDK ${ndk:-chosen by the Android plugin}, $(java -version 2>&1 | head -1)" >> "$RUNNER_TEMP/details.txt"
           cd android
           chmod +x gradlew
           ./gradlew --no-daemon --console=plain assembleRelease ${ndk:+-PppNdk=$ndk}
