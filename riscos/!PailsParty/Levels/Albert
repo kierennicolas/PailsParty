@@ -1,0 +1,16 @@
+; HOW TO WRITE THE COMIC
+; Each line below is one comic panel.  Three panels fit on a page.
+;
+;   who: words        a speech bubble
+;   who/Name: words   who's picture, but with Name on the name tag
+;   * words           a yellow storyteller box
+;   > who: words      who runs away across the panel
+;   --                start a new page
+;
+; who can be:  wand  monnie  mable  box  pail  boo  gray  radio
+;              carbs  tony  flapjack  colby  taksee  mick  albert
+; Keep each bubble to about 100 letters.
+; Lines starting with ; (like these) are ignored.
+albert: Looking for Pail? You are going the wrong way!
+albert: He climbed back out - to YOUR house, and he took the machine.
+* Follow the road to the very end, then climb. Home is at the top.

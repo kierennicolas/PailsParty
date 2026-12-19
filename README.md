@@ -1,0 +1,121 @@
+# Pail's Party
+
+A platform game in three acts, by **Judas Studios**.
+(C) Jude Daniel Lovell McCabe 2026.
+
+The characters are Jude's own drawings. The game was written for
+**RISC OS 5** on an Acorn-style computer (an Elesar Titanium) and also runs
+on **Android** tablets. Both versions are the same game, built from the same
+C source file.
+
+## Get the game
+
+The newest build of both versions is always on the
+[latest release page](../../releases/latest).
+
+| File | For | What to do with it |
+| --- | --- | --- |
+| `PailsParty.apk` | Android tablet | Open it on the tablet and allow the install |
+| `PailsParty-RISCOS.zip` | RISC OS 5 | Unzip on the Acorn, run `Build` once, then play |
+
+### Android
+
+1. On the tablet, open the [latest release page](../../releases/latest) and
+   tap `PailsParty.apk`.
+2. Android asks whether the browser may install apps. Allow it, then tap
+   **Install**. (Play Protect may ask to scan the app first, because it
+   does not come from the Play Store.)
+3. Later builds install over the top and keep saved games and home-made
+   worlds.
+
+### RISC OS
+
+Use the zip, not a copy of this repository: the zip carries the RISC OS file
+types. Unzip it with !SparkFS or !Infozip, then:
+
+1. Make sure the Filer has seen the ROOL DDE (the Norcroft C compiler).
+2. Hold Shift and double-click `!PailsParty` to open it.
+3. Double-click `Build`.
+4. Double-click `!PailsParty` to play.
+
+`!Help` inside the application explains everything, including how to change
+the pictures in !Paint and how to write levels and comics in a text editor.
+
+## Playing on a tablet
+
+The picture sits in the middle of the screen with the buttons over the
+corners.
+
+| Button | Does | Key on the Acorn |
+| --- | --- | --- |
+| Left and right arrows | Walk | Left, Right |
+| Up and down arrows | Move through menus (up also jumps) | Up, Down |
+| **JUMP / OK** | Jump; choose in menus; next page of the story | Space |
+| **FIRE** | Use the character's power | X or Return |
+| **MICK** | Change to The Mick at a jet-pack pad (Act 3) | Tab |
+| **x2** | Switch on double force, if you bought it in the shop | Alt |
+| **II** (top right) | Pause menu; also goes back | Escape |
+
+Tapping the picture itself does the same as **JUMP / OK**, so you can tap
+to carry on through the comics.
+
+In the **level maker** your finger is the mouse: touch a piece in the row
+along the bottom, then touch or drag on the level to draw with it. The
+first piece is the Rubber, which rubs things out. PLAY, SAVE, SKY, MUSIC,
+CLEAR and EXIT are buttons you touch. Small arrows at the edges of the
+screen scroll along the level.
+
+A Bluetooth keyboard or game controller works too (arrows or d-pad, Space
+or A to jump, X to fire, Tab or L1 for The Mick, Alt or R1 for double
+force, Escape or Start to pause).
+
+## What is in this repository
+
+| Folder | What it holds |
+| --- | --- |
+| `riscos/!PailsParty` | The whole RISC OS application: the game source (`c/main`), levels, comics, pictures, `!Help` |
+| `android` | The Android app: a small layer that stands in for RISC OS, the touch buttons, and the build files |
+| `tools` | The programs that made the levels and the sprite file, and a test stand-in for RISC OS |
+| `art/characters` | Jude's drawings, cut out, as the sprite builder uses them |
+| `.github/workflows` | Instructions for GitHub to build the app and publish each release |
+
+### One game, two machines
+
+There is no second copy of the game for Android. The file
+`android/app/src/main/jni/platform.c` answers the handful of RISC OS calls
+the game makes (drawing, sprites, keys, mouse, time, sound, files) and then
+includes `riscos/!PailsParty/c/main` exactly as the Acorn compiles it. The
+levels and pictures are copied out of `riscos/!PailsParty` when the app is
+built. So a change to the game, a level or a drawing reaches both versions.
+
+### How a build happens
+
+Every change pushed to the `main` branch makes GitHub:
+
+1. run the Android layer as an ordinary Linux program that plays the start
+   of the game by itself, to check that it draws and makes sound;
+2. build `PailsParty.apk`;
+3. zip `riscos/!PailsParty` with its RISC OS file types;
+4. publish both as a new release.
+
+The app is signed with a key held in this repository's *secrets* (Settings,
+Secrets and variables, Actions): `SIGNING_KEYSTORE_B64` and
+`SIGNING_PASSWORD`. The key itself is not in the repository. If the secrets
+are missing the build still works, but uses a throw-away key, and Android
+will then ask for the old app to be removed before the new one installs.
+
+### Building the Android app yourself
+
+Open the `android` folder in Android Studio (with the NDK installed), or
+run `./gradlew assembleRelease` inside it. The APK appears in
+`android/app/build/outputs/apk/release`.
+
+### Rebuilding levels and sprites
+
+```
+python3 tools/make_assets2.py 'riscos/!PailsParty' art/characters /tmp/preview
+```
+
+rebuilds the sprite file, all sixty levels and the comics (needs Python
+with Pillow). `tools/seeds.json` chooses which generated level is used for
+each level number.

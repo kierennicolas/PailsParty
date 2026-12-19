@@ -1,0 +1,20 @@
+; HOW TO WRITE THE COMIC
+; Each line below is one comic panel.  Three panels fit on a page.
+;
+;   who: words        a speech bubble
+;   who/Name: words   who's picture, but with Name on the name tag
+;   * words           a yellow storyteller box
+;   > who: words      who runs away across the panel
+;   --                start a new page
+;
+; who can be:  wand  monnie  mable  box  pail  boo  gray  radio
+;              carbs  tony  flapjack  colby  taksee  mick  albert
+; Keep each bubble to about 100 letters.
+; Lines starting with ; (like these) are ignored.
+* You follow Pail's footprints. Down... and down... and down.
+* It gets hotter. And hotter. Everything glows red.
+pail: You followed me?! Welcome to my REAL home!
+--
+* Pail has gone to... HELL!
+* Fireballs leap out of the lava. With a FIRE SHIELD you can walk right through.
+* And three new friends are locked in cages down here. Set them free!

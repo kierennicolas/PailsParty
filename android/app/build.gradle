@@ -1,0 +1,87 @@
+// Pail's Party for Android.
+//
+// There is no second copy of the game here.  The native library compiles
+// the RISC OS source, riscos/!PailsParty/c/main, and the levels and
+// pictures are copied from riscos/!PailsParty when the app is built.
+
+plugins {
+    id 'com.android.application'
+}
+
+// GitHub numbers each build; a newer build always installs over an older one
+def buildNumber = (System.getenv('BUILD_NUMBER') ?: '1') as Integer
+
+// The signing key is kept out of the repository (see README)
+def keystorePath = System.getenv('SIGNING_KEYSTORE_FILE')
+
+def gameFolder = file('../../riscos/!PailsParty')
+def gameAssets = layout.buildDirectory.dir('generated/gameAssets').get().asFile
+
+android {
+    namespace 'com.judasstudios.pailsparty'
+    compileSdk 34
+
+    if (project.hasProperty('ppNdk')) {
+        ndkVersion project.property('ppNdk')
+    }
+
+    defaultConfig {
+        applicationId 'com.judasstudios.pailsparty'
+        minSdk 24
+        targetSdk 34
+        versionCode buildNumber
+        versionName "1.0.${buildNumber}"
+        ndk {
+            abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64'
+        }
+    }
+
+    signingConfigs {
+        if (keystorePath) {
+            release {
+                storeFile file(keystorePath)
+                storePassword System.getenv('SIGNING_PASSWORD')
+                keyAlias 'pailsparty'
+                keyPassword System.getenv('SIGNING_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig keystorePath ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    externalNativeBuild {
+        ndkBuild {
+            path 'src/main/jni/Android.mk'
+        }
+    }
+
+    sourceSets {
+        main {
+            assets.srcDirs += [gameAssets]
+        }
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}
+
+// Levels, comics, pictures and Jude's own worlds, straight from the RISC OS app
+def copyGameAssets = tasks.register('copyGameAssets', Copy) {
+    from(gameFolder) {
+        include 'Sprites'
+        include 'Levels/**'
+        include 'Worlds/**'
+    }
+    into new File(gameAssets, 'game')
+}
+
+tasks.named('preBuild').configure {
+    dependsOn copyGameAssets
+}

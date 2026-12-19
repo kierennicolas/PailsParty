@@ -1,0 +1,23 @@
+# Android build output
+android/.gradle/
+android/build/
+android/app/build/
+android/app/.cxx/
+android/local.properties
+obj/
+libs/
+
+# signing keys never go in the repository
+*.keystore
+*.jks
+*.p12
+
+# things the game writes while it is played
+riscos/!PailsParty/Options
+riscos/!PailsParty/SaveGame
+riscos/!PailsParty/!RunImage
+riscos/!PailsParty/o/
+
+# test output
+host_*.ppm
+*.pyc

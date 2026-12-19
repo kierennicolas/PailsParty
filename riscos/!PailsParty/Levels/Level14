@@ -1,0 +1,44 @@
+; Pail's Party - level 14
+; The LAST line of this file is the bottom of the screen.
+;   # ground    = plank    R roof    o coin    ^ spikes    h heart
+;   B Crazy Boohaloo    G Gray    T giant Crazy Boohaloo    K Pail
+;   P the player starts here   F the flag   C checkpoint
+;   power-ups:  * star (nothing hurts you)    > super speed
+;               + grow to twice the size      - shrink to mini
+;   (the flag only appears when T and K in the level are beaten)
+; Act 2 pieces:
+;   L lava    f lava that fireballs leap out of    J fire shield
+;   W water   b air bubbles (in water)   ~ puddle   A water shield
+;   Y Colby   X Taksee (boss)   M Pail in his machine (boss)
+;   1 2 3 a cage holding Carbs roller, Tony, Flapjack
+;   w wanted poster   V Gray's vortex (ends the level, like the flag)
+; Act 3 pieces:
+;   Z Taksee who knocks you flying (boss)   D Pail's machine (boss)
+;   4 The Mick   5 Albert   6 7 Mable and Carbs roller, locked up
+;   n a note   O giant Tony (ends the level)   ? a lucky-dip power-up
+; Lines that start with ; like these ones are ignored.
+; Lines that start with " are comic panels shown before the level,
+; written the same way as in the Intro file.
+; @background can be day, sunset, night, cave, forest, snow, desert,
+; sea, city, space, volcano, party, mountains, underwater, jungle,
+; factory, storm, candy, clouds, haunted, hell, hellcave, hellcastle,
+; clocks, eyes, stairs, upside, chess, ruins, subway, neon, overgrown
+; or house.  @music can be 1 to 47.
+@background clouds
+@music 19
+"* LEVEL 14 - Above the Clouds
+RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+   R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R
+
+
+
+
+
+
+                                                                                                                                      ooo                                                                      ooooo                                                                                                                                                                                                                                                                                                                                                                                                                                               oo
+        o                                                                                       ooo                              ooo                                  o                                        =====                   o               oooo                              o           oo               oo                                                                               oooo                      o                            oooo    oo                       o                             oo                           o                                      o               o           ooo  ooo                                                          oo
+      oo oo             RRRRRR                                    ooo  ooo  ooo            ooo       ooo  ooo               ooo       ===                           oo oo                                                                              ====                            oo oo                                                           ooo  ooo  ooo  ooo                              ====                                                   ====   o  o                                                   o  o                        oo oo                     RRRRRR                                ooo            ooo                        ###                         o  o     ooo  ooo  ooo
+    oo        oo                 oo           oo       oo                                       ===                              ===           oo           oo                 oo           oo       oo                     oo              oo                        oo       oo                          oo               oo              oo                                     oo       oo                        oo              oo           oo                       oo      oo                 oo           oo             oo       oo                  oo       ooo                          oo                     ===  ===               oo           ####    oo           oo                                      oo
+  P               B     oooooo       B    Ch      G        B      ===  ===  ===      C     ===       ===  ===      >  Ch    ===                    B    C       B           *      B    Ch      B        G       ^      C       B      ^        G       ^^     Ch  +      G        B           C     ^^        B      ^^        B    Ch  -      B      ===  ===  ===  ===      C       G        B       ^^     Ch  >      G      ^        B    C       B       ^^               Ch      G      ^    *      G    C       G              G        B    Ch             B         +   oooooo   C     ^        G      ^      ===            ===      Ch      G    -  #####        B    C       B            ===  ===  ===      Ch      B        F
+#######   ######################################################                 ########                      ###########                 ##########################   ################################################################################################################   ##########################################################                      ###########################################################################################  #####################################################  ##########################   ##########################################################                      ###################################################  ####                 ########################
+#######   ######################################################                 ########                      ###########                 ##########################   ################################################################################################################   ##########################################################                      ###########################################################################################  #####################################################  ##########################   ##########################################################                      ###################################################  ####                 ########################

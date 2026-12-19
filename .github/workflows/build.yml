@@ -1,0 +1,173 @@
+# Every time something changes on the main branch, GitHub builds the
+# Android app and publishes a new "release" holding two downloads:
+#
+#   PailsParty.apk          for the tablet
+#   PailsParty-RISCOS.zip   for the Acorn (unzip on RISC OS, run Build)
+#
+# The newest ones are always at
+#   https://github.com/<owner>/<repo>/releases/latest
+
+name: Build Pail's Party
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BUILD_NUMBER: ${{ github.run_number }}
+
+    steps:
+      - name: Get the source
+        run: |
+          exec > >(tee -a "$RUNNER_TEMP/build.log") 2>&1
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          git init -q .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth 1 origin "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
+          git log -1 --oneline
+
+      - name: Test the Android layer on Linux
+        # The same C code that goes in the app, run as an ordinary program:
+        # it plays the start of the game by itself and must draw and make sound.
+        run: |
+          exec > >(tee -a "$RUNNER_TEMP/build.log") 2>&1
+          cd android/app/src/main/jni
+          gcc -DHOST_TEST -O2 -I. -Wno-pointer-to-int-cast -Wno-int-to-pointer-cast \
+              -pthread platform.c -o "$RUNNER_TEMP/pp_host" -lm
+          cp -r "$GITHUB_WORKSPACE/riscos/!PailsParty" "$RUNNER_TEMP/game"
+          cd "$RUNNER_TEMP"
+          ./pp_host "$RUNNER_TEMP/game" play 3000
+          ./pp_host "$RUNNER_TEMP/game" mash 20000 12
+          # and once more as a 32-bit program, as on an older phone or tablet
+          # (skipped if the 32-bit compiler cannot be fetched)
+          if sudo apt-get install -y -q gcc-multilib > /dev/null 2>&1 ||
+             { sudo apt-get update -q > /dev/null 2>&1 && sudo apt-get install -y -q gcc-multilib > /dev/null 2>&1; }; then
+            cd "$GITHUB_WORKSPACE/android/app/src/main/jni"
+            gcc -m32 -DHOST_TEST -O2 -I. -pthread platform.c -o "$RUNNER_TEMP/pp_host32" -lm
+            rm -rf "$RUNNER_TEMP/game" && cp -r "$GITHUB_WORKSPACE/riscos/!PailsParty" "$RUNNER_TEMP/game"
+            cd "$RUNNER_TEMP"
+            ./pp_host32 "$RUNNER_TEMP/game" play 3000
+          else
+            echo "32-bit test skipped"
+          fi
+
+      - name: Make the RISC OS zip
+        run: |
+          exec > >(tee -a "$RUNNER_TEMP/build.log") 2>&1
+          mkdir -p out
+          python3 tools/make_zip.py 'riscos/!PailsParty' out/PailsParty-RISCOS.zip | tail -3
+
+      - name: Fetch the signing key
+        env:
+          SIGNING_KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$SIGNING_KEYSTORE_B64" ]; then
+            printf '%s' "$SIGNING_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/pailsparty.keystore"
+            echo "SIGNING_KEYSTORE_FILE=$RUNNER_TEMP/pailsparty.keystore" >> "$GITHUB_ENV"
+            echo "SIGNED_WITH=the Pail's Party key" >> "$GITHUB_ENV"
+          else
+            echo "No signing key is stored in this repository: using a throw-away key."
+            echo "SIGNED_WITH=a throw-away key (remove the old app before installing this one)" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build the Android app
+        env:
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: |
+          exec > >(tee -a "$RUNNER_TEMP/build.log") 2>&1
+          if [ -n "$JAVA_HOME_17_X64" ]; then export JAVA_HOME="$JAVA_HOME_17_X64"; fi
+          export PATH="$JAVA_HOME/bin:$PATH"
+          java -version
+          sdk="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          echo "Android SDK: $sdk"
+          ls "$sdk/ndk" 2>/dev/null || true
+          # use an NDK that is already on the build machine (27 for choice)
+          ndk=""
+          for want in '^27\.' '^28\.' '^26\.' '.'; do
+            ndk=$(ls "$sdk/ndk" 2>/dev/null | grep -E "$want" | sort -V | tail -1 || true)
+            if [ -n "$ndk" ]; then break; fi
+          done
+          echo "NDK: ${ndk:-the Android plugin will fetch its own}"
+          echo "NDK ${ndk:-chosen by the Android plugin}, $(java -version 2>&1 | head -1)" > "$RUNNER_TEMP/details.txt"
+          cd android
+          chmod +x gradlew
+          ./gradlew --no-daemon --console=plain assembleRelease ${ndk:+-PppNdk=$ndk}
+
+      - name: Check the app
+        run: |
+          exec > >(tee -a "$RUNNER_TEMP/build.log") 2>&1
+          set -- android/app/build/outputs/apk/release/*.apk
+          cp "$1" out/PailsParty.apk
+          ls -l out
+          unzip -l out/PailsParty.apk > "$RUNNER_TEMP/inside.txt"
+          grep -E 'lib/|classes|AndroidManifest|assets/game/(Sprites|Levels/Level1$|Levels/Act3L20$|Worlds/)' "$RUNNER_TEMP/inside.txt"
+          # the things the app cannot run without
+          grep -c 'lib/arm64-v8a/libpailsparty.so' "$RUNNER_TEMP/inside.txt"
+          grep -c 'assets/game/Sprites' "$RUNNER_TEMP/inside.txt"
+          test "$(grep -c 'assets/game/Levels/' "$RUNNER_TEMP/inside.txt")" -ge 60
+          sdk="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          signer=$(ls "$sdk"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1 || true)
+          if [ -n "$signer" ]; then
+            "$signer" verify --print-certs out/PailsParty.apk > "$RUNNER_TEMP/signed.txt"
+            head -4 "$RUNNER_TEMP/signed.txt"
+          fi
+          {
+            echo "PailsParty.apk is $(stat -c %s out/PailsParty.apk) bytes and holds:"
+            grep -E 'lib/|classes' "$RUNNER_TEMP/inside.txt" | awk '{print "  " $4 " (" $1 " bytes)"}'
+            echo "  $(grep -c 'assets/game/' "$RUNNER_TEMP/inside.txt") game files (levels, comics, pictures, worlds)"
+            grep -E 'certificate DN|SHA-256' "$RUNNER_TEMP/signed.txt" 2>/dev/null | head -2 || true
+          } >> "$RUNNER_TEMP/details.txt"
+
+      - name: Publish
+        run: |
+          exec > >(tee -a "$RUNNER_TEMP/build.log") 2>&1
+          tag="build-$BUILD_NUMBER"
+          {
+            echo "**PailsParty.apk** is for an Android tablet. Open it on the tablet and allow the install."
+            echo
+            echo "**PailsParty-RISCOS.zip** is for RISC OS 5. Unzip it on the Acorn, hold Shift and"
+            echo "double-click \`!PailsParty\` to open it, double-click \`Build\`, then double-click \`!PailsParty\` to play."
+            echo
+            echo "Version 1.0.$BUILD_NUMBER, built from commit ${GITHUB_SHA:0:7}. The app is signed with $SIGNED_WITH."
+            echo
+            echo "<details><summary>Build details</summary>"
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/details.txt"
+            echo '```'
+            echo "</details>"
+          } > "$RUNNER_TEMP/notes.md"
+          gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$tag" out/PailsParty.apk out/PailsParty-RISCOS.zip \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Pail's Party 1.0.$BUILD_NUMBER" --notes-file "$RUNNER_TEMP/notes.md" --latest
+
+      - name: Say what went wrong
+        if: failure()
+        run: |
+          {
+            echo "Build $BUILD_NUMBER did not finish. The end of its log:"
+            echo
+            echo '```'
+            tail -c 30000 "$RUNNER_TEMP/build.log" 2>/dev/null || echo "(there is no log)"
+            echo '```'
+          } > "$RUNNER_TEMP/failed.md"
+          gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/comments" -F body=@"$RUNNER_TEMP/failed.md" > /dev/null

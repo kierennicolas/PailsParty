@@ -1,0 +1,369 @@
+Pail's Party
+============
+(C) Jude Daniel Lovell McCabe 2026 - a Judas Studios game
+A platform game for RISC OS 5, written in C for the Norcroft compiler.
+
+THE STORY
+  Magik Wand and Monnieman are off to Pail's party.  But it was never
+  a party at all...  Fight through twenty long levels to reach Pail:
+     1 The garden            11 The Clanking Factory
+     2 Sunset hills          12 The Thunderstorm
+     3 The Whispering Forest 13 Sweet Shop Hills
+     4 The High Mountains    14 Above the Clouds
+     5 Snowy Peaks           15 Up in Space
+     6 The Dusty Desert      16 The Spooky Woods
+     7 Seaside Dash          17 The Volcano
+     8 Deep Blue             18 The Party Hall
+     9 The Tangled Jungle    19 The Giant Boohaloo
+    10 City Lights           20 Pail
+  Every level has its own background and its own tune, and every
+  level is long - but there is a checkpoint sign about every 30
+  blocks, and the yellow line along the bottom of the screen shows
+  how far through you are.
+
+ACT 2: INTO THE FIRE
+  Beat Pail in Act 1 and you are asked:  Follow Pail... if you dare?
+  (Act 2 can also be chosen straight from the menu.)  Twenty more
+  long levels:
+     1 The Gates of Fire     11 Upside-Down Town
+     2 The Burning Cavern    12 The Giant's Chessboard
+     3 The Castle of Flames  13 Tick, Tock, Drip
+     4 Fireball Alley        14 Who Is Watching?
+     5 Lava Lakes            15 The Wrong Way Up
+     6 The Last Furnace      16 Doors in the Air
+     7 Taksee's Gate         17 Checkmate
+     8 The Melting Clocks    18 The Last Eye
+     9 A Thousand Eyes       19 The Last Door
+    10 Stairs to Nowhere     20 Pail's Machine
+  Levels 1 to 7 are in hell.  At the end of level 7 Taksee guards
+  Gray's vortex: beat him and jump in.  Levels 8 to 20 are the dark,
+  crazy world on the other side, where wanted posters show whoever
+  you are playing.  At the very end Pail climbs into his machine.
+
+  FIRE   Lava hurts.  Fireballs leap out of some of it.  Walk into a
+         FIRE SHIELD (the orange ball on a stand) and you can walk
+         on lava and straight through fireballs.
+  WATER  You can swim (SPACE = one stroke; at the top of the water
+         SPACE jumps out).  You can hold your breath for 15 seconds:
+         the AIR bar shows how much is left.  Come up for air or
+         swim into a stream of bubbles.  No air left = knocked out.
+         With a WATER SHIELD (the blue ball) you can breathe.
+  A fire or water shield lasts until a baddie or its shot hits you:
+  the shield goes instead of a heart.  You can only wear one of the
+  two.  The stands never run out, so you can always go back for one.
+
+  NEW FRIENDS are locked in cages: Carbs roller (Act 2 level 2), Tony
+  (level 5) and Flapjack (level 9).  Walk into the cage to free them.
+  From then on they can be chosen, in either act.
+
+  MEGA PAIL throws lightning.  But if he does it while he is standing
+  in a puddle he hurts himself badly - so keep away until he is in
+  the water, then let him try.
+
+BUILDING IT (once)
+  1. Make sure the Filer has seen the DDE (the folder with !Cc in it).
+  2. Hold Shift and double-click !PailsParty to open it.
+  3. Double-click Build.  It makes the file !RunImage.
+  (Or set the directory to !PailsParty and type amu to use the
+  Makefile.)
+  If Build says "invalid option", !CoreUtils is installed and its own
+  "link" command is being run by mistake.  Build already avoids this;
+  if it still happens press F12, type  Unset Alias$link  and try again.
+
+ACT 3: THE MACHINE  (Pail's Party 3)
+  Back home, Flapjack's newest invention has gone.  All that is left
+  is a note: "I've stolen your machine, from Pail xxx".  Twenty more
+  long levels, each with a new tune of its own:
+     1 Home Sweet Home       11 Down the Hatch
+     2 Through the Woods     12 Where Did They Go?
+     3 The Mick's Hideout    13 Neon Nowhere
+     4 Sunset Road           14 The Green City
+     5 Snow Day              15 Taksee's Corner
+     6 The Dusty Trail       16 The Last Train
+     7 By the Sea            17 Albert's Alley
+     8 Big City Lights       18 Vines and Wires
+     9 Night Watch           19 The Way Out
+    10 Tony's Big Yawn       20 The Machine
+  Levels 1 to 10 are the ordinary world.  At the end of level 10 is
+  another note - Pail is INSIDE TONY - so in you go.  Levels 11 to 19
+  are inside Tony: an empty, ruined city.  Level 20 is back home, in
+  the room the machine was stolen from.
+
+  WHO CAN PLAY  In Act 3 Carbs roller, Tony and Flapjack can always
+  be chosen.  Tony cannot be chosen on level 10.  Mable and Carbs
+  roller go missing at level 12 and cannot be chosen again until
+  they are rescued at the very end.
+
+  THE MICK is found on level 3.  He cannot be chosen like the others:
+  he is only for the JET-PACK PARTS of a level, where nobody else
+  can get through.  Each one starts at a yellow sign with his face
+  on it.  Stand at the sign and press TAB and you become The Mick.
+  Hold SPACE to fly.  First comes a wall far too tall to jump, then
+  wide drops, each with a spiked pillar to fly over or a gate with
+  a hole to fly through.  The JET bar is his fuel: 2.5 seconds'
+  worth, filling up again whenever he stands on the ground, so land
+  on every island.  (The wind in these parts is too strong for
+  Mable's balloon.)  The blue and white flag at the far end changes
+  you back to whoever you chose.  Fall, or lose your hearts, and
+  you go back to the checkpoint just before the sign.
+  His jet flame also burns baddies underneath him.
+  ALBERT is found on level 17.  He joins for 100 coins: walk up to
+  him with 100 in your purse, or pay him later in the shop.  His
+  power is a kick.
+
+  TAKSEE (level 15) is different this time.  His punch does not hurt:
+  it knocks you five blocks.  And when his fist goes up, he is about
+  to punch the ground.  It shakes for three seconds and anybody
+  standing on it is STUCK - so jump just as the fist comes down.
+  He needs ten seconds before he can do it again.
+
+  THE MASS DESTRUCTION MACHINE (level 20) stands still.  Its miniguns
+  fire bursts of six, one burst along the floor and the next one
+  higher up.  When it stamps, sparks run along the floor.  The solid
+  stairs on its left stop all of that: climb them and jump on its
+  head.  Mable and Carbs roller are in the cages beyond it.
+
+THE MENU
+  Up and Down arrows move, SPACE chooses.
+    Play a story          then choose Act 1, Act 2 or Act 3
+    Carry on saved game   go back to the level you had reached
+    Make a world          the level maker (see below)
+    Play my worlds        play a world you have made
+    Options               music, sound effects, comic, two extra hearts,
+                          mini games
+    Quit
+  The game saves by itself at the start of every level and at every
+  checkpoint sign, so "Carry on saved game" goes back to the last
+  sign you reached.  (Coins and baddies in that level start again.)
+
+PLAYING
+    Left / Right arrows    walk
+    SPACE or Up arrow      jump - hold it for a bigger jump
+    X or Return            shoot
+    Alt                    switch on double force (bought in the shop)
+    Tab                    at a jet sign: become The Mick (Act 3)
+    ESC                    pause: carry on, save, options, or stop
+  In the comic, SPACE shows the next panel and ESC skips it.
+
+THE PLAYERS (numbers from Jude's stats sheet)
+                 Hearts  Stomp  Shot
+    Magik Wand     3       1     2    shoots magic
+    Monnieman      3       2     -    can't shoot (see note)
+    Mable          1       1     3    shoots bullets, and can FLY:
+                                      keep SPACE held down in the air
+    Mr. Box        3       2     3    throws dice (they fly in a curve)
+    Carbs roller   3       2     3    a mighty punch (it only reaches a
+                                      block or two) - and he shouts
+                                      "Bazinger!" when he beats a baddie
+    Tony           3       1     3    X breathes in and sucks a baddie
+                                      (or its shot) into his mouth; X
+                                      again spits it out at the others
+    Flapjack       2       1     2    laser gun: the beam goes through
+                                      one baddie and on into the next
+    The Mick       3       2     1    jet pack: hold SPACE to fly; the
+                                      flame burns baddies below him.
+                                      Only at the jet signs (Tab)
+    Albert         3       1     2    a big kick (it only reaches a
+                                      block or two)
+  (The new friends had no numbers on their sheets, so these are made
+  up to be fair - except Albert's kick, which hits as hard as
+  Flapjack's laser, as asked.  Bosses are too big for Tony to
+  swallow.)  Anybody who fires bullets or a laser - Mable and
+  Flapjack - is drawn holding a gun.
+  Hearts = H.  Stomp = EH, hearts taken by jumping on a baddie's head.
+  Shot = D, hearts taken by each shot.
+  Note: Monnieman's sheet says EH 1, D 2 and no shooting, so his D of 2
+  is used for his stomp.  To change any of this see CHANGING THE
+  NUMBERS.
+
+THE BADDIES
+                    Hearts  Touch  Shot
+    Crazy Boohaloo    2       1     1   walks about, lasers from eyes
+    Gray              2       1     1   aims balls of darkness at you
+    Giant Boohaloo    6       1     1   the boss of level 3
+    Pail             10       1     2   the boss of Act 1, shoots lasers
+    Colby             3       2     -   bites: rushes at you when near
+    Taksee           12       1     2   boss of Act 2 level 7; his punch
+                                        flies exactly ten blocks - jump!
+    Mega Pail        20       2     2   Pail in his machine: twice the
+                                        size, throws lightning, loses 4
+                                        hearts if he zaps in a puddle
+    Taksee (Act 3)   14       1     0   his punch knocks you 5 blocks;
+                                        his ground punch sticks you
+    The Machine      24       2     1   miniguns (1 each) and sparks
+                                        along the floor (2)
+  Touch = PH, hearts you lose if it touches you.  Shot = D.
+  A baddie puffs up just before it shoots.  Jump over lasers!
+  The sheet gave no hearts for Crazy Boohaloo and Gray, so they have 2
+  and the giant one has 6.
+
+POWER-UPS (walk into them)
+    Star           nothing can hurt you; you sparkle, the music speeds
+                   up, and baddies you touch get hurt instead
+    Lightning      super speed
+    Green arrow    grow to twice the size: stomps and shots hit twice
+                   as hard
+    Pink arrow     shrink to mini: lasers go over your head
+  Each one lasts about ten seconds.  A bar at the top shows how long
+  is left, and you flicker when it is about to wear off.
+
+MINI GAMES (after every second level, just for fun)
+    Coin Catch         run left and right to catch falling coins
+    Bop the Baddies    arrows to move, SPACE to bop - not your friends!
+    Match the Pairs    arrows to move, SPACE to turn a card over
+    Balloon Pop        arrows to aim, SPACE to pop
+  Act 3 has three of its own instead:
+    Spiky Ball         run! SPACE jumps the crates; trip and it gains
+    Fireworks          SPACE when the marker is in the green rides a
+                       rocket over the gap
+    The Maze           arrows; from the middle to a way out in 30
+                       seconds
+  Coins you win go in your purse.  Each game also hides one heart for
+  the next level.  ESC skips a mini game.  Options can turn them off.
+
+MONNIEMAN'S SHOP (before each level after the first)
+    A heart     10 coins   one more heart for the next level
+    A shield    15 coins   stops the next two hits (a ring of light)
+    Double force 40 coins  press Alt in a level and your next three
+                           hits (shots or stomps) count twice
+    Albert     100 coins   only after you have met him (Act 3, level 17)
+  Left and Right to choose, SPACE to buy, ESC to leave.
+  To change the prices see HEART_COST, SHIELD_COST, FORCE_COST and
+  ALBERT_COST in c.main.
+
+HEARTS
+  Pick up hearts in the levels (up to 6).  Lose them all and you go
+  back to the last checkpoint sign with your hearts filled up again.
+  Falling down a hole costs one heart.  You blink for a moment after
+  being hurt, and nothing can hurt you while you blink.
+
+THE LEVEL MAKER
+  Choose "Make a world" and pick World 1 to 6.
+    * Click a piece along the bottom, then draw with the LEFT button.
+    * The RIGHT button (or the pink Rubber) rubs things out.
+    * Left / Right arrow keys move along the world.
+    * PLAY tries it out straight away.  ESC, then "Stop", comes back.
+    * SKY changes the background.  MUSIC changes the tune.
+    * CLEAR wipes it (click twice).  EXIT saves and leaves.
+  The last four pieces are the power-ups: star, speed, grow, shrink.
+  A world needs a Start and a Flag.  There can only be one of each.
+  If you put a boss in, the flag appears when the boss is beaten.
+  The pieces on the bottom two rows are the floor.  Leave a gap to
+  make a hole.
+  Worlds are saved in the Worlds folder as ordinary level files.
+
+DRAWING THE CHARACTERS
+  1. Hold Shift and double-click !PailsParty to open it.
+  2. Double-click the file Sprites.  It opens in !Paint.
+  3. Double-click a picture and change it, then save (F3, Return).
+  The characters are Jude's own drawings, cut out from the scan:
+    wand  monnie  mable  box  boo  gray         game size
+    carbs  tony  flap  colby                    game size (Act 2)
+    carbs_big  tony_big  flap_big  colby_big  taksee_big
+    wand_big  monnie_big  mable_big  box_big    for the comic and the
+    boo_big  gray_big  pail_big                 choosing screen; boo_big
+                                                and pail_big are bosses
+    radio  heart  shield  magic  bullet  dice  laser  dark
+    star  fast  grow  shrink                    the power-ups
+    ground  earth  plank  roof  coin  spikes  flag  flag2
+    hellground  hellearth                       the ground in "hell"
+    darkground  darkearth                       crazy-world ground
+    fireshield  watershield  fireball  bubble  cage  lava  lava2
+    fist  beam  pellet  bolt                    things that fly (Act 2)
+    mick  mick_big  albert  albert_big          The Mick and Albert
+    gun  boot  slug  note                       Act 3 bits and pieces
+    cityground  cityearth                       the ground inside Tony
+    floorground  floorearth                     the floor at home
+    checkpoint  checkpoint2
+  Keep the names the same.  A new picture can be any size and any
+  number of colours.  Draw characters facing right; the game flips
+  them (Colby is the odd one out: he was drawn facing left).  The
+  see-through colour in !Paint lets the sky show through.
+  Four small things were added to the Act 2 drawings so that nobody
+  is left unfinished: Taksee's back leg ran off the card, so it has a
+  copy of his own front foot; Flapjack's body was cut off by the
+  card's frame, so it carries on a little way and has an end; Colby
+  has a pair of legs copied from Flapjack's; and Carbs roller's pencil
+  speech bubble is left out, because the game shows it instead.
+  From the second scan: Albert had no room for legs on his card, so
+  he has a pair made from one of Flapjack's (one as drawn, one
+  mirrored, so his feet point outwards), and his left arm, which ran
+  off the card, has a copy of his own right fist.  The Mick is a
+  carton drawn in outline, so the paper inside the outline is white.
+  The game animates the characters by itself: they waddle when they
+  walk, stretch when they jump, puff up to shoot and squash flat.
+  Whoever you are playing also BENDS: the picture is drawn in eight
+  slices, so it can lean the way it is going, swing its feet as it
+  walks, and lean forward going up and back coming down.  Turn
+  round and it flips over like a card (TURN_TIME in c.main: 14
+  hundredths of a second).
+
+WRITING THE COMIC
+  Open Levels.Intro or Levels.Ending in !Edit.  One line = one panel:
+    wand: I'm excited!         a speech bubble
+    radio/Pail: Ha ha!         the radio's picture, with Pail's name
+    * Later that day...        a yellow storyteller box
+    > pail: Pail runs away.    Pail runs across the panel
+    < flapjack: Come in!       Flapjack walks in from the side
+    ~ carbs: I can't read.     thinks for three seconds, then speaks
+    ! monnie: Give it to me!   rushes in and snatches
+    carbs+note: Look!          (+note) has the note in their hand
+    [note] Words on a note     holds a note up for the reader
+    --                         start a new page
+  The names are  wand  monnie  mable  box  pail  boo  gray  radio
+  carbs  tony  flapjack  colby  taksee  mick  albert.  Act 2's
+  comics are Levels.Act2Intro, Levels.Vortex and Levels.Act2End;
+  Act 3's are Levels.Act3Intro, Levels.Note10, Levels.Albert and
+  Levels.Act3End.
+  Three panels fit on a page.  Keep bubbles to about 100 letters.
+  In a level file, lines starting with " are panels shown before it.
+  The mini games and the shop use the same panels and bubbles.
+
+THE STORY LEVELS
+  Levels.Level1 to Level20 (Act 1), Levels.Act2L1 to Act2L20 (Act 2)
+  and Levels.Act3L1 to Act3L20 (Act 3) are text pictures.  The last
+  line is the bottom of the screen.
+       #  ground     =  plank     R  roof      o  coin
+       ^  spikes     h  heart     C  checkpoint
+       P  start      F  flag
+       B  Crazy Boohaloo    G  Gray    T  Giant Boohaloo    K  Pail
+       *  star       >  speed     +  grow      -  shrink
+       L  lava       f  lava with a fireball   J  fire shield
+       W  water      b  air bubbles (put them in water)
+       ~  puddle     A  water shield
+       Y  Colby      X  Taksee    M  Mega Pail
+       1  Carbs roller's cage   2  Tony's cage   3  Flapjack's cage
+       w  wanted poster         V  Gray's vortex (a finish, like F)
+       Z  Taksee who knocks you flying       D  Pail's machine
+       4  The Mick    5  Albert    6 7  Mable, Carbs roller locked up
+       n  a note      O  giant Tony (a finish)    ?  lucky-dip power-up
+       j  jet sign (Tab = The Mick)    e  change-back flag
+       u  a can of jet fuel (fills his tank in mid-air)
+     From a j to the next e is a jet-pack part: only a jet pack can
+     fly there.
+  @background  day  sunset  night  cave  forest  snow  desert  sea
+               city  space  volcano  party  mountains  underwater
+               jungle  factory  storm  candy  clouds  haunted  hell
+               hellcave  hellcastle  clocks  eyes  stairs  upside
+               chess  ruins  subway  neon  overgrown  house
+  @music 1 to 47  (22 is the boss tune, 24 the vortex, 27 Mega Pail,
+                   28 to 47 are Act 3's levels 1 to 20)
+  A level can be up to 1024 blocks long.
+  Each act plays its level 1, 2, 3... until one is missing.  To add a
+  level in the middle, rename the later files to make room.
+  The Act 2 and Act 3 pieces work in your own worlds too, but the
+  level maker has no buttons for them yet: type them into the
+  world's text file (Worlds.World1 and so on) in !Edit.
+
+THE WINNING TUNE
+  When a level is finished the scores come up and a winning tune
+  plays, once.  (It used to be a recording.  That, the Sounds folder
+  and the DigitalRenderer module are no longer used: if you unzip
+  over an old copy, the Sounds folder can be deleted.)  The notes are
+  win_tune and win_bass in c.main.
+
+CHANGING THE NUMBERS
+  Open c.main.  Near the top are two tables called "hero" and
+  "villain" with every heart and hit number from the stats sheet,
+  and the speeds (WALK, JUMP, GRAVITY...).  The tunes are the lists
+  of numbers called "tune".  Change them, then double-click Build.

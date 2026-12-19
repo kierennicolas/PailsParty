@@ -1,0 +1,5 @@
+| Pail's Party - (C) Jude Daniel Lovell McCabe 2026 - Judas Studios
+Set PailsParty$Dir <Obey$Dir>
+IconSprites <PailsParty$Dir>.!Sprites
+WimpSlot -min 16384k -max 16384k
+IfThere <PailsParty$Dir>.!RunImage Then Run <PailsParty$Dir>.!RunImage Else Error 0 Pail's Party has not been built yet. Hold Shift and double-click !PailsParty to open it, then double-click Build.

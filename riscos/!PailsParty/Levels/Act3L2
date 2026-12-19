@@ -1,0 +1,44 @@
+; Pail's Party - level Act 3, level 2
+; The LAST line of this file is the bottom of the screen.
+;   # ground    = plank    R roof    o coin    ^ spikes    h heart
+;   B Crazy Boohaloo    G Gray    T giant Crazy Boohaloo    K Pail
+;   P the player starts here   F the flag   C checkpoint
+;   power-ups:  * star (nothing hurts you)    > super speed
+;               + grow to twice the size      - shrink to mini
+;   (the flag only appears when T and K in the level are beaten)
+; Act 2 pieces:
+;   L lava    f lava that fireballs leap out of    J fire shield
+;   W water   b air bubbles (in water)   ~ puddle   A water shield
+;   Y Colby   X Taksee (boss)   M Pail in his machine (boss)
+;   1 2 3 a cage holding Carbs roller, Tony, Flapjack
+;   w wanted poster   V Gray's vortex (ends the level, like the flag)
+; Act 3 pieces:
+;   Z Taksee who knocks you flying (boss)   D Pail's machine (boss)
+;   4 The Mick   5 Albert   6 7 Mable and Carbs roller, locked up
+;   n a note   O giant Tony (ends the level)   ? a lucky-dip power-up
+; Lines that start with ; like these ones are ignored.
+; Lines that start with " are comic panels shown before the level,
+; written the same way as in the Intro file.
+; @background can be day, sunset, night, cave, forest, snow, desert,
+; sea, city, space, volcano, party, mountains, underwater, jungle,
+; factory, storm, candy, clouds, haunted, hell, hellcave, hellcastle,
+; clocks, eyes, stairs, upside, chess, ruins, subway, neon, overgrown
+; or house.  @music can be 1 to 47.
+@background forest
+@music 29
+"* ACT 3, LEVEL 2 - Through the Woods
+RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+   R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R      R R
+
+
+
+
+
+
+               ooooo       oo                                                                ooooo                                         ooooo                                                                                                                                                                                                                                                                                                                                     oo                    ooooo                                oo
+                                                                                                                                                    oo                                 oooo                            o                             oo               oooo                 oo      oooo                                                                                 oo               o      oooo                                                                                                                                                                  oo                      oo               o    oo
+              ####        ###                   ooo  ooo                                    ####        ooo  ooo  ooo                     ####     o  o                    RRRRRRR     ====                                                         o  o              ====                o  o     ====             ooo  ooo                                                                                    ====                              RRRRR                 RRRRRRR     ###                   ####                                 ###                                   o  o                                          o  o                  ooo  ooo
+    oo ooo   #####   o   ####    oo                             ooooo         oo           #####   o                           oo        #####   o               oo                                oo       oo              oo              oo             oo                     oo                                              oo       ooo      oo       oo       oo               ###    oo                            oo       oo                       oo                   ####        oo        #####   o     oo           oo        ####      ooo         oo       oo                oo            ###    oo                        oo
+  P         ######      #####        B    Ch    ===  ===                  C       G    +  ######        ===  ===  ===      Ch      B    ######            -  C       G     ooooooo      ^^     Ch      G        B      ^        G    C   *      B              B       ^^     Ch      B             ^^     >  C     ===  ===          G         Ch      G        B        G    +  C   ####        B      ^       ^^     Ch      G        B    -   ooooo   C       B     ooooooo   #####    Ch      B    ######      *      G    C       B    #####              Ch      B        G          >      B    C   ####        G      ^          Ch      B      ===  ===          F
+##################  ##########################            #####=======##########################  ####                 #######################  ####  ###############################################################################################  ####################################  #####################            ################################################################################################################################################################################  #######################################=====##########################  ############################################  #################            ###########
+##################  ##########################            #####       ##########################  ####                 #######################  ####  ###############################################################################################  ####################################  #####################            ################################################################################################################################################################################  #######################################     ##########################  ############################################  #################            ###########

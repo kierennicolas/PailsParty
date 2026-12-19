@@ -1,0 +1,12 @@
+| Build Pail's Party with the Norcroft C compiler (ROOL DDE).
+| The DDE must have been seen by the Filer first, so that cc, link
+| and C: are known.  Double-click this file, then double-click !PailsParty.
+|
+| The % in front of link and Echo makes RISC OS ignore any alias of
+| the same name.  !CoreUtils sets up its own "link" and "echo", which
+| would otherwise be run by mistake in place of the DDE's linker.
+WimpSlot -min 16384k
+CDir <Obey$Dir>.o
+cc -c -IC: -o <Obey$Dir>.o.main <Obey$Dir>.c.main
+%link -o <Obey$Dir>.!RunImage <Obey$Dir>.o.main C:o.stubs
+%Echo Pail's Party is built. Double-click !PailsParty to play.

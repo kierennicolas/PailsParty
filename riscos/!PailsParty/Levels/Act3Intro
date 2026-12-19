@@ -1,0 +1,28 @@
+; HOW TO WRITE THE COMIC
+; Each line below is one comic panel.  Three panels fit on a page.
+;
+;   who: words        a speech bubble
+;   who/Name: words   who's picture, but with Name on the name tag
+;   * words           a yellow storyteller box
+;   > who: words      who runs away across the panel
+;   --                start a new page
+;
+; who can be:  wand  monnie  mable  box  pail  boo  gray  radio
+;              carbs  tony  flapjack  colby  taksee  mick  albert
+; Keep each bubble to about 100 letters.
+; Lines starting with ; (like these) are ignored.
+; A line can also start with a sign that makes the picture move:
+;   < walks in    ~ thinks for three seconds first    ! rushes in
+;   [note] words     holds a note up to read
+;   name+note: words     that character has the note in their hand
+* Back home on the mainland. The sun is shining.
+< flapjack: Come and see! My newest invention is in this room!
+* Everybody crowds in through the door. But where the machine should be...
+--
+mable: There is just a note.
+~ carbs+note: I can't read.
+! monnie+note: Give it to me!
+--
+* Monnieman reads it out loud.
+[note] I've stolen your machine, from Pail xxx
+wand: Then we had better go and find Pail!
