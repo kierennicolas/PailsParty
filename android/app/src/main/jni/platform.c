@@ -163,6 +163,7 @@ static uint32_t fb[VIEW_H][VIEW_W];     /* what the game is drawing        */
 static uint32_t front[VIEW_H][VIEW_W];  /* the last finished picture       */
 static pthread_mutex_t front_lock = PTHREAD_MUTEX_INITIALIZER;
 static volatile int frames;
+static volatile int hints;              /* which extra buttons are any use just now */
 static uint32_t fg = 0xFFFFFFFFu, bg = 0xFF000000u, pal[256];
 static int cx0, cy0, cx1 = VIEW_W - 1, cy1 = VIEW_H - 1;      /* clip */
 static int ptx[3], pty[3];              /* the last three points plotted   */
@@ -547,6 +548,12 @@ _kernel_oserror *_kernel_swi(int no, _kernel_swi_regs *in, _kernel_swi_regs *out
                 memcpy(front, fb, sizeof front);
                 frames++;
                 pthread_mutex_unlock(&front_lock);
+                /* tell the touch screen which of the game's extras are in reach:
+                   1 The Mick has been found, 2 standing at a jet pad,
+                   4 double force bought, 8 double force ready to switch on */
+                hints = (act == 3 && (friends & 8) ? 1 : 0) | (pad_near ? 2 : 0)
+                      | (force_packs > 0 || force_hits > 0 ? 4 : 0)
+                      | (force_packs > 0 && force_hits == 0 ? 8 : 0);
                 return NULL;
             }
             blit((int *) ptr_of(R[2]), R[3] / 2, R[4] / 2, (int *) ptr_of(R[6]));
@@ -754,6 +761,13 @@ JNIEXPORT jboolean JNICALL JAVA(nativeFinished)(JNIEnv *env, jclass c)
 {
     (void) env; (void) c;
     return finished != 0;
+}
+
+/* Which extra buttons are worth showing (see where "hints" is set) */
+JNIEXPORT jint JNICALL JAVA(nativeHints)(JNIEnv *env, jclass c)
+{
+    (void) env; (void) c;
+    return hints;
 }
 
 /* What the game said if it had to give up (empty if it just finished) */

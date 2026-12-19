@@ -50,13 +50,20 @@ corners.
 | --- | --- | --- |
 | Left and right arrows | Walk | Left, Right |
 | Up and down arrows | Move through menus (up also jumps) | Up, Down |
-| **JUMP / OK** | Jump; choose in menus; next page of the story | Space |
+| **JUMP** | Jump; choose in menus; next page of the story | Space |
 | **FIRE** | Use the character's power | X or Return |
-| **MICK** | Change to The Mick at a jet-pack pad (Act 3) | Tab |
-| **x2** | Switch on double force, if you bought it in the shop | Alt |
+| **MICK** | Change to The Mick at a jet-pack sign, and back again | Tab |
+| **x2** | Switch on double force | Alt |
 | **II** (top right) | Pause menu; also goes back | Escape |
 
-Tapping the picture itself does the same as **JUMP / OK**, so you can tap
+The small word on each button is the key that the game's own messages talk
+about, so "SPACE to choose" means the JUMP button.
+
+**MICK** only appears in Act 3 once The Mick has been found, and lights up
+when you are standing at a jet-pack sign. **x2** only appears when you have
+bought double force in the shop.
+
+Tapping the middle of the picture does the same as **JUMP**, so you can tap
 to carry on through the comics.
 
 In the **level maker** your finger is the mouse: touch a piece in the row

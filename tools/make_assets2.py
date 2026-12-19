@@ -83,6 +83,16 @@ def character(name, height):
                 c[y][x + off] = (r, g, b)
     return c
 
+# Drawings that face left on the paper.  The game expects each small walking
+# picture to face right (it makes the left-facing one itself by flipping),
+# so these are turned round.  The big pictures stay exactly as drawn.
+FACES_LEFT = {"tony"}
+
+def walking(who):
+    """The small picture used for walking about, facing right."""
+    c = character(who, SMALL[who])
+    return [row[::-1] for row in c] if who in FACES_LEFT else c
+
 SMALL = {"wand": 56, "monnieman": 46, "mable": 66, "box": 52, "boohaloo": 56, "gray": 56,
          "carbs": 64, "tony": 48, "flapjack": 42, "colby": 62, "mick": 56, "albert": 56}
 BIG = 96
@@ -341,7 +351,7 @@ def checkpoint(reached):
 
 SPRITES = []
 for who in ("wand", "monnieman", "mable", "box", "boohaloo", "gray"):
-    SPRITES.append((NAME[who], character(who, SMALL[who])))
+    SPRITES.append((NAME[who], walking(who)))
 for who in ("wand", "monnieman", "mable", "box", "boohaloo", "gray", "pail"):
     SPRITES.append((NAME[who] + "_big", character(who, BIG)))
 SPRITES += [("radio", radio()), ("heart", heart()), ("shield", shield()),
@@ -461,7 +471,7 @@ def bolt():
 for who in ("carbs", "tony", "flapjack", "colby", "taksee"):
     SPRITES.append((NAME[who] + "_big", character(who, BIG)))
 for who in ("carbs", "tony", "flapjack", "colby"):
-    SPRITES.append((NAME[who], character(who, SMALL[who])))
+    SPRITES.append((NAME[who], walking(who)))
 SPRITES += [("fireshield", orb((255, 136, 24), (232, 56, 16), (112, 16, 0), True)),
             ("watershield", orb((64, 152, 248), (24, 96, 216), (8, 32, 112), False)),
             ("fireball", fireball()), ("bubble", bubble()), ("cage", cage()),
@@ -522,7 +532,7 @@ def floor_tile(top):
 
 for who in ("mick", "albert"):
     SPRITES.append((NAME[who] + "_big", character(who, BIG)))
-    SPRITES.append((NAME[who], character(who, SMALL[who])))
+    SPRITES.append((NAME[who], walking(who)))
 SPRITES += [("gun", gun()), ("boot", boot()), ("slug", slug()), ("note", note()),
             ("cityground", city_tile(True)), ("cityearth", city_tile(False)),
             ("floorground", floor_tile(True)), ("floorearth", floor_tile(False))]

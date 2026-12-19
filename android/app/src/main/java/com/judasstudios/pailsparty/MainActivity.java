@@ -46,6 +46,13 @@ public class MainActivity extends Activity {
     static native void nativePause(boolean paused);
     static native boolean nativeFinished();
     static native String nativeMessage();
+    static native int nativeHints();
+
+    /* What nativeHints() says about the game just now */
+    static final int HINT_MICK = 1;         /* The Mick has been found (Act 3)     */
+    static final int HINT_MICK_NOW = 2;     /* standing at a jet pad: MICK works    */
+    static final int HINT_FORCE = 4;        /* double force has been bought         */
+    static final int HINT_FORCE_NOW = 8;    /* ...and can be switched on            */
 
     /* The key numbers the game asks RISC OS about */
     static final int K_LEFT = 26, K_RIGHT = 122, K_UP = 58, K_DOWN = 42;
@@ -218,15 +225,13 @@ public class MainActivity extends Activity {
         final String label, small;
         float x, y, r;
         boolean down;
+        boolean shown = true;           /* hidden buttons cannot be pressed   */
+        boolean glow;                   /* lit up: pressing it does something */
 
         Button(int key, String label, String small) {
             this.key = key;
             this.label = label;
             this.small = small;
-        }
-
-        Button(int key, String label) {
-            this(key, label, null);
         }
 
         void put(float x, float y, float r) {
@@ -245,25 +250,28 @@ public class MainActivity extends Activity {
         private final Path arrow = new Path();
         private final RectF where = new RectF();    /* where the picture goes */
 
-        /* Playing: arrows on the left, jump and fire on the right */
-        private final Button left = new Button(K_LEFT, "<"), right = new Button(K_RIGHT, ">");
-        private final Button up = new Button(K_UP, "^"), down = new Button(K_DOWN, "v");
-        private final Button jump = new Button(K_SPACE, "JUMP", "OK"), fire = new Button(K_X, "FIRE");
-        private final Button mick = new Button(K_TAB, "MICK", "jet"), force = new Button(K_ALT, "x2", "force");
-        private final Button pause = new Button(K_ESCAPE, "II");
+        /* Playing: arrows on the left, jump and fire on the right.  The small
+           word on a button is the key the game's own messages talk about. */
+        private final Button left = new Button(K_LEFT, "<", null), right = new Button(K_RIGHT, ">", null);
+        private final Button up = new Button(K_UP, "^", null), down = new Button(K_DOWN, "v", null);
+        private final Button jump = new Button(K_SPACE, "JUMP", "SPACE"), fire = new Button(K_X, "FIRE", "X");
+        private final Button mick = new Button(K_TAB, "MICK", "Tab"), force = new Button(K_ALT, "x2", "Alt");
+        private final Button pause = new Button(K_ESCAPE, "II", "Esc");
         private final Button[] playing = { left, right, up, down, jump, fire, mick, force, pause };
 
         /* In the level maker a finger is the mouse, so only three small
            buttons stay, out at the edges */
-        private final Button scrollLeft = new Button(K_LEFT, "<"), scrollRight = new Button(K_RIGHT, ">");
-        private final Button leave = new Button(K_ESCAPE, "II");
+        private final Button scrollLeft = new Button(K_LEFT, "<", null), scrollRight = new Button(K_RIGHT, ">", null);
+        private final Button leave = new Button(K_ESCAPE, "II", "Esc");
         private final Button[] making = { scrollLeft, scrollRight, leave };
 
         private final boolean[] want = new boolean[256];    /* keys the fingers ask for */
         private final boolean[] sent = new boolean[256];    /* keys the game has been told */
+        private final boolean[] onButton = new boolean[32]; /* finger first came down on a button */
         private boolean mouseMode;
-        private int mouseX, mouseY;
-        private String message;         /* set if the game had to give up */
+        private int mouseX, mouseY, hints = -1;
+        private float tapLeft, tapRight;    /* the middle of the screen, clear of the buttons */
+        private String message;             /* set if the game had to give up */
 
         GameView(Context context) {
             super(context);
@@ -276,7 +284,7 @@ public class MainActivity extends Activity {
 
         @Override
         protected void onSizeChanged(int w, int h, int oldW, int oldH) {
-            float u = h / 10f;
+            float u = Math.min(h / 10f, w / 16f);
 
             /* the picture: as big as fits, in the middle, keeping its shape */
             float scale = Math.min(w / 640f, h / 480f);
@@ -292,6 +300,8 @@ public class MainActivity extends Activity {
             mick.put(w - 1.2f * u, h - 4.3f * u, 0.7f * u);
             force.put(w - 3.0f * u, h - 3.6f * u, 0.7f * u);
             pause.put(w - 0.8f * u, 0.8f * u, 0.6f * u);
+            tapLeft = right.x + right.r * 1.4f;
+            tapRight = fire.x - fire.r * 1.4f;
 
             scrollLeft.put(0.7f * u, h / 2f, 0.6f * u);
             scrollRight.put(w - 0.7f * u, h / 2f, 0.6f * u);
@@ -312,6 +322,21 @@ public class MainActivity extends Activity {
             nativeMouse(mouseX, mouseY, 0);
         }
 
+        /* The button under a finger: the nearest one it is close enough to */
+        private Button under(Button[] buttons, float x, float y) {
+            Button best = null;
+            float bestD = 0;
+            for (Button b : buttons) {
+                if (!b.shown) continue;
+                float dx = x - b.x, dy = y - b.y, d = dx * dx + dy * dy, reach = b.r * 1.2f;
+                if (d <= reach * reach && (best == null || d < bestD)) {
+                    best = b;
+                    bestD = d;
+                }
+            }
+            return best;
+        }
+
         @Override
         public boolean onTouchEvent(MotionEvent event) {
             int action = event.getActionMasked();
@@ -327,30 +352,37 @@ public class MainActivity extends Activity {
                 }
                 return true;
             }
+            if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_POINTER_DOWN) {
+                int i = event.getActionIndex(), id = event.getPointerId(i);
+                if (id >= 0 && id < onButton.length)
+                    onButton[id] = under(buttons, event.getX(i), event.getY(i)) != null;
+            }
             for (Button b : buttons) b.down = false;
             if (action != MotionEvent.ACTION_CANCEL) {
                 for (int i = 0; i < event.getPointerCount(); i++) {
                     if (i == lifted) continue;
                     float x = event.getX(i), y = event.getY(i);
-                    boolean hit = false;
-                    for (Button b : buttons) {
-                        float dx = x - b.x, dy = y - b.y, reach = b.r * 1.2f;
-                        if (dx * dx + dy * dy <= reach * reach) {
-                            b.down = true;
-                            hit = true;
-                        }
+                    int id = event.getPointerId(i);
+                    Button b = under(buttons, x, y);
+                    if (b != null) {
+                        b.down = true;
+                        continue;
                     }
-                    if (!hit && !onPicture && where.contains(x, y)) {
-                        onPicture = true;
-                        mouseX = (int) ((x - where.left) * 640 / where.width());
-                        mouseY = (int) ((y - where.top) * 480 / where.height());
-                    }
+                    /* A finger on the picture itself.  One that began on a button
+                       and slid off does not count, nor (while playing) one beside
+                       the buttons, so a thumb that strays does not make you jump. */
+                    if (onPicture || !where.contains(x, y)) continue;
+                    if (id < 0 || id >= onButton.length || onButton[id]) continue;
+                    if (!mouseMode && (x < tapLeft || x > tapRight)) continue;
+                    onPicture = true;
+                    mouseX = (int) ((x - where.left) * 640 / where.width());
+                    mouseY = (int) ((y - where.top) * 480 / where.height());
                 }
             }
 
             /* Work out which keys are wanted, and tell the game what changed.
-               While playing, a tap on the picture itself is the same as
-               JUMP / OK, so "tap to carry on" works in the story and menus. */
+               While playing, a tap on the middle of the picture is the same as
+               JUMP (SPACE), so "tap to carry on" works in the story and menus. */
             for (Button b : buttons) want[b.key] = false;
             want[K_SPACE] = false;
             for (Button b : buttons) if (b.down) want[b.key] = true;
@@ -368,7 +400,10 @@ public class MainActivity extends Activity {
         }
 
         private void drawButton(Canvas canvas, Button b) {
-            fill.setColor(b.down ? Color.argb(150, 255, 224, 64) : Color.argb(60, 255, 255, 255));
+            if (!b.shown) return;
+            if (b.down) fill.setColor(Color.argb(150, 255, 224, 64));
+            else if (b.glow) fill.setColor(Color.argb(130, 64, 224, 255));
+            else fill.setColor(Color.argb(60, 255, 255, 255));
             edge.setColor(Color.argb(170, 255, 255, 255));
             canvas.drawCircle(b.x, b.y, b.r, fill);
             canvas.drawCircle(b.x, b.y, b.r, edge);
@@ -391,7 +426,7 @@ public class MainActivity extends Activity {
                 if (b.small != null) {
                     words.setColor(Color.argb(170, 255, 255, 255));
                     words.setTextSize(b.r * 0.3f);
-                    canvas.drawText(b.small, b.x, b.y + b.r * 0.55f, words);
+                    canvas.drawText(b.small, b.x, b.y + b.r * 0.62f, words);
                 }
                 return;
             }
@@ -403,9 +438,16 @@ public class MainActivity extends Activity {
         protected void onDraw(Canvas canvas) {
             nativeRender(picture);
             boolean wanted = nativeMouseWanted();
-            if (wanted != mouseMode) {
+            int now = nativeHints();
+            if (wanted != mouseMode || now != hints) {
+                /* the buttons are changing: let go of everything first */
                 letGo();
                 mouseMode = wanted;
+                hints = now;
+                mick.shown = (now & HINT_MICK) != 0;
+                mick.glow = (now & HINT_MICK_NOW) != 0;
+                force.shown = (now & HINT_FORCE) != 0;
+                force.glow = (now & HINT_FORCE_NOW) != 0;
             }
             canvas.drawColor(Color.BLACK);
             canvas.drawBitmap(picture, null, where, smooth);

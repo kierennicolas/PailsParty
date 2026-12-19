@@ -80,7 +80,7 @@ jobs:
           SIGNING_KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
         run: |
           if [ -n "$SIGNING_KEYSTORE_B64" ]; then
-            printf '%s' "$SIGNING_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/pailsparty.keystore"
+            printf '%s' "$SIGNING_KEYSTORE_B64" | tr -d ' \t\r\n' | base64 -d > "$RUNNER_TEMP/pailsparty.keystore"
             echo "SIGNING_KEYSTORE_FILE=$RUNNER_TEMP/pailsparty.keystore" >> "$GITHUB_ENV"
             echo "SIGNED_WITH=the Pail's Party key" >> "$GITHUB_ENV"
           else
