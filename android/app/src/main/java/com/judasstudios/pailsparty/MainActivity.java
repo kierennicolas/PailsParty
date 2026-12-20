@@ -53,11 +53,12 @@ public class MainActivity extends Activity {
     static final int HINT_MICK_NOW = 2;     /* standing at a jet pad: MICK works    */
     static final int HINT_FORCE = 4;        /* double force has been bought         */
     static final int HINT_FORCE_NOW = 8;    /* ...and can be switched on            */
+    static final int HINT_BOMB = 16;        /* carrying Dank Bombs                  */
 
     /* The key numbers the game asks RISC OS about */
     static final int K_LEFT = 26, K_RIGHT = 122, K_UP = 58, K_DOWN = 42;
     static final int K_SPACE = 99, K_X = 67, K_RETURN = 74, K_ESCAPE = 113;
-    static final int K_ALT = 3, K_TAB = 97, K_P = 56, K_S = 82;
+    static final int K_ALT = 3, K_TAB = 97, K_P = 56, K_S = 82, K_B = 101;
 
     static final int RATE = 22050;      /* the same as RATE in platform.c */
 
@@ -203,6 +204,8 @@ public class MainActivity extends Activity {
             case KeyEvent.KEYCODE_ALT_LEFT:
             case KeyEvent.KEYCODE_ALT_RIGHT:
             case KeyEvent.KEYCODE_BUTTON_R1:   return K_ALT;
+            case KeyEvent.KEYCODE_B:
+            case KeyEvent.KEYCODE_BUTTON_Y:    return K_B;
             case KeyEvent.KEYCODE_P:           return K_P;
             case KeyEvent.KEYCODE_S:           return K_S;
             default:                           return 0;
@@ -262,8 +265,9 @@ public class MainActivity extends Activity {
         private final Button up = new Button(K_UP, "^", null), down = new Button(K_DOWN, "v", null);
         private final Button jump = new Button(K_SPACE, "JUMP", "SPACE"), fire = new Button(K_X, "FIRE", "X");
         private final Button mick = new Button(K_TAB, "MICK", "Tab"), force = new Button(K_ALT, "x2", "Alt");
+        private final Button bomb = new Button(K_B, "BOMB", "B");
         private final Button pause = new Button(K_ESCAPE, "II", "Esc");
-        private final Button[] playing = { left, right, up, down, jump, fire, mick, force, pause };
+        private final Button[] playing = { left, right, up, down, jump, fire, mick, force, bomb, pause };
 
         /* In the level maker a finger is the mouse, so only three small
            buttons stay, out at the edges */
@@ -305,9 +309,10 @@ public class MainActivity extends Activity {
             fire.put(w - 3.9f * u, h - 1.3f * u, 0.95f * u);
             mick.put(w - 1.2f * u, h - 4.3f * u, 0.7f * u);
             force.put(w - 3.0f * u, h - 3.6f * u, 0.7f * u);
+            bomb.put(w - 5.9f * u, h - 1.0f * u, 0.8f * u);
             pause.put(w - 0.8f * u, 0.8f * u, 0.6f * u);
             tapLeft = right.x + right.r * 1.4f;
-            tapRight = fire.x - fire.r * 1.4f;
+            tapRight = bomb.x - bomb.r * 1.4f;
 
             scrollLeft.put(0.7f * u, h / 2f, 0.6f * u);
             scrollRight.put(w - 0.7f * u, h / 2f, 0.6f * u);
@@ -454,6 +459,8 @@ public class MainActivity extends Activity {
                 mick.glow = (now & HINT_MICK_NOW) != 0;
                 force.shown = (now & HINT_FORCE) != 0;
                 force.glow = (now & HINT_FORCE_NOW) != 0;
+                bomb.shown = (now & HINT_BOMB) != 0;
+                bomb.glow = bomb.shown;
             }
             canvas.drawColor(Color.BLACK);
             canvas.drawBitmap(picture, null, where, smooth);

@@ -543,6 +543,42 @@ SPRITES += [("gun", gun()), ("boot", boot()), ("slug", slug()), ("note", note())
             ("cityground", city_tile(True)), ("cityearth", city_tile(False)),
             ("floorground", floor_tile(True)), ("floorearth", floor_tile(False))]
 
+# ---------------------------------------------------------------- the secret level
+def fitted(name, height, flip=False):
+    """A cut-out at this height; flipped if it was drawn facing left."""
+    c = character(name, height)
+    return [row[::-1] for row in c] if flip else c
+
+def lazer_ball():
+    c = new(16)
+    ell(c, 8, 8, 7, 7, (64, 224, 255)); ell(c, 8, 8, 4.5, 4.5, (255, 255, 255))
+    outline(c, (0, 72, 160))
+    return c
+
+def eye_beam():
+    c = new(28, 8)
+    rect(c, 1, 2, 26, 5, (72, 255, 96)); rect(c, 3, 3, 24, 4, (232, 255, 232))
+    outline(c, (0, 104, 24))
+    return c
+
+def inverted(c):
+    """The same picture in inverted colours, for the Danky world."""
+    return [[None if q is None else (255 - q[0], 255 - q[1], 255 - q[2]) for q in row] for row in c]
+
+# Derp 10.53 was drawn with his arm cannon on the left; he is turned round
+# so that it points the way he runs.  "derp_fire" is the same drawing with
+# the arm held out level (made by tools/extract4.py from his own arm).
+SPRITES += [("derp", fitted("derp", 56, True)), ("derp_big", fitted("derp", BIG, True)),
+            ("derp_fire", fitted("derp_fire", 56, True)),
+            ("danky_big", fitted("danky", BIG)), ("superball", fitted("superball", 36)),
+            ("minitak", fitted("taksee", 48)), ("dankbomb", fitted("dankbomb", 30)),
+            ("lazer", lazer_ball()), ("eyebeam", eye_beam())]
+# the scenery of the Danky world: the ordinary outdoor pieces, inverted
+PLAIN = dict(SPRITES)
+for name in ("ground", "earth", "plank", "roof", "coin", "spikes", "flag", "flag2",
+             "checkpoint", "checkpoint2", "heart", "star", "fast", "grow", "shrink"):
+    SPRITES.append((name.replace("checkpoint", "check") + "_d", inverted(PLAIN[name])))
+
 # ---------------------------------------------------------------- sprite files
 def sprite_bytes(name, c):
     h, w = len(c), len(c[0])
@@ -784,6 +820,7 @@ COMIC_HELP = """; HOW TO WRITE THE COMIC
 ;
 ; who can be:  wand  monnie  mable  box  pail  boo  gray  radio
 ;              carbs  tony  flapjack  colby  taksee  mick  albert
+;              derp  danky
 ; Keep each bubble to about 100 letters.
 ; Lines starting with ; (like these) are ignored.
 """
@@ -820,6 +857,20 @@ ACT2_END = COMIC_HELP + """pail: No! NO! There's water in my machine!
 for n in range(1, levelgen.LAST3 + 1):
     sky, music, story, body = levelgen.act3_level(n, SEEDS["c%d" % n])
     write_level("Act3L%d" % n, "Act 3, level %d" % n, sky, music, story, body)
+
+# the secret level (through the hole in the roof of Act 3 level 1)
+sky, music, story, body = levelgen.secret_level(SEEDS["secret"])
+write_level("Act3L99", "the secret level", sky, music, story, body)
+
+SECRET_END = COMIC_HELP + """danky: My lasers! My lovely lasers! All right, all right. You win.
+> danky: This is NOT over!
+* Behind him, a cage door swings open...
+--
+derp: Derp 10.53, at your service. Thanks for getting me out of there!
+* DERP 10.53 can now be played. His arm cannon fires lazer balls.
+* And the level maker has a new page of secret pieces.
+"""
+open(os.path.join(APP, "Levels", "SecretEnd"), "w").write(SECRET_END)
 
 ACT3_INTRO = COMIC_HELP + """; A line can also start with a sign that makes the picture move:
 ;   < walks in    ~ thinks for three seconds first    ! rushes in

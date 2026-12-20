@@ -142,6 +142,7 @@ PLAYING
     X or Return            shoot
     Alt                    switch on double force (bought in the shop)
     Tab                    at a jet sign: become The Mick (Act 3)
+    B                      throw a Dank Bomb, if you are carrying one
     ESC                    pause: carry on, save, options, or stop
   In the comic, SPACE shows the next panel and ESC skips it.
 
@@ -170,6 +171,9 @@ THE PLAYERS (numbers from Jude's stats sheet)
   Flapjack's laser, as asked.  Bosses are too big for Tony to
   swallow.)  Anybody who fires bullets or a laser - Mable and
   Flapjack - is drawn holding a gun.
+  Derp 10.53 (3 hearts, stomp 1, shot 3) is a secret player.  His arm
+  cannon fires lazer balls; it is held out level while it fires.  See
+  THE SECRET LEVEL.
   Hearts = H.  Stomp = EH, hearts taken by jumping on a baddie's head.
   Shot = D, hearts taken by each shot.
   Note: Monnieman's sheet says EH 1, D 2 and no shooting, so his D of 2
@@ -221,6 +225,29 @@ MINI GAMES (after every second level, just for fun)
   Coins you win go in your purse.  Each game also hides one heart for
   the next level.  ESC skips a mini game.  Options can turn them off.
 
+THE SECRET LEVEL
+  In Act 3, Level 1, there is a hole in the roof, about a third of
+  the way along, with three coins hanging under it.  Only Mable can
+  fly up through it.  It leads to the DANKY WORLD: the outdoor world
+  with its colours inside out.  You choose your player again as you
+  go in.
+  The level is twice as long as any other, and hard.  In it are:
+    SuperBall     bounces after you and punches when he is close
+    Mini Taksees  throw SuperBalls at you; each one that lands is
+                  another SuperBall to deal with
+    Dank Bombs    pick them up (you can carry five) and throw them
+                  with B.  The bang hurts every baddie near it, five
+                  hearts' worth.  A new bomb grows where you picked
+                  one, after nine seconds.
+    Danky Boy     the boss, with 30 hearts.  He shoots lasers from
+                  his eyes, and if you get close he pushes you away
+                  (jump on him from above and he can't).  Shots and
+                  stomps hurt him a little; Dank Bombs hurt him a lot.
+  Beat Danky Boy and Derp 10.53, who was locked up behind him, can
+  be played from then on in every act.  The level maker also gets a
+  fourth page of pieces.  Then you drop back out of the hole and
+  carry on with Level 1.  You can go up again whenever you like.
+
 MONNIEMAN'S SHOP (before each level after the first)
     A heart     10 coins   one more heart for the next level
     A shield    15 coins   stops the next two hits (a ring of light)
@@ -253,6 +280,9 @@ THE LEVEL MAKER
     3/3  Act 3: the other Taksee, The Machine, The Mick, Albert,
          Mable and Carbs roller locked up, a note, giant Tony, the
          lucky dip, and the jet-pack pieces (sign, flag, fuel)
+    4/4  Secret: SuperBall, mini Taksee, Danky Boy, Dank Bomb and
+         Derp 10.53 locked up.  This page, and the "danky" sky, only
+         appear once you have beaten the secret level.
   The Rubber is on every page.  The name of the piece you have picked
   is shown under the row.
   For a jet-pack part put a jet sign, then things only The Mick can
@@ -351,16 +381,23 @@ THE STORY LEVELS
        n  a note      O  giant Tony (a finish)    ?  lucky-dip power-up
        j  jet sign (Tab = The Mick)    e  change-back flag
        u  a can of jet fuel (fills his tank in mid-air)
+     The secret level:
+       s  SuperBall    t  mini Taksee    N  Danky Boy (a boss)
+       q  a Dank Bomb to pick up         8  Derp 10.53 locked up
+       S  (in the top row) a hole in the roof that leads to the
+          secret level; it only works in Act 3's Level 1
      From a j to the next e is a jet-pack part: only a jet pack can
      fly there.
   @background  day  sunset  night  cave  forest  snow  desert  sea
                city  space  volcano  party  mountains  underwater
                jungle  factory  storm  candy  clouds  haunted  hell
                hellcave  hellcastle  clocks  eyes  stairs  upside
-               chess  ruins  subway  neon  overgrown  house
-  @music 1 to 47  (22 is the boss tune, 24 the vortex, 27 Mega Pail,
-                   28 to 47 are Act 3's levels 1 to 20)
-  A level can be up to 1024 blocks long.
+               chess  ruins  subway  neon  overgrown  house  danky
+  @music 1 to 48  (22 is the boss tune, 24 the vortex, 27 Mega Pail,
+                   28 to 47 are Act 3's levels 1 to 20, and 48 is the
+                   Danky world: Act 3 Level 1's tune upside down)
+  A level can be up to 2048 blocks long.  The secret level is the
+  file Levels.Act3L99.
   Each act plays its level 1, 2, 3... until one is missing.  To add a
   level in the middle, rename the later files to make room.
   The level maker has every one of these pieces (see THE LEVEL

@@ -55,6 +55,7 @@ corners.
 | **FIRE** | Use the character's power | X or Return |
 | **MICK** | Change to The Mick at a jet-pack sign, and back again | Tab |
 | **x2** | Switch on double force | Alt |
+| **BOMB** | Throw a Dank Bomb (secret level) | B |
 | **II** (top right) | Pause menu; also goes back | Escape |
 
 The small word on each button is the key that the game's own messages talk
@@ -62,7 +63,8 @@ about, so "SPACE to choose" means the JUMP button.
 
 **MICK** appears in Act 3 once The Mick has been found, and at any jet-pack
 sign (in home-made worlds too); it lights up when you are standing at one.
-**x2** only appears when you have bought double force in the shop.
+**x2** only appears when you have bought double force in the shop, and
+**BOMB** only while you are carrying Dank Bombs.
 
 The version number is shown, small, in the bottom left corner of the
 screen, so you can always tell which build is installed.
@@ -128,6 +130,6 @@ run `./gradlew assembleRelease` inside it. The APK appears in
 python3 tools/make_assets2.py 'riscos/!PailsParty' art/characters /tmp/preview
 ```
 
-rebuilds the sprite file, all sixty levels and the comics (needs Python
+rebuilds the sprite file, all sixty levels, the secret level and the comics (needs Python
 with Pillow). `tools/seeds.json` chooses which generated level is used for
 each level number.

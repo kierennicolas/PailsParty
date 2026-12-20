@@ -567,7 +567,8 @@ _kernel_oserror *_kernel_swi(int no, _kernel_swi_regs *in, _kernel_swi_regs *out
                 hints = ((act == 3 && (friends & 8)) || pad_near || as_mick ? 1 : 0)
                       | (pad_near ? 2 : 0)
                       | (force_packs > 0 || force_hits > 0 ? 4 : 0)
-                      | (force_packs > 0 && force_hits == 0 ? 8 : 0);
+                      | (force_packs > 0 && force_hits == 0 ? 8 : 0)
+                      | (bombs > 0 ? 16 : 0);       /* 16 carrying Dank Bombs */
                 return NULL;
             }
             blit((int *) ptr_of(R[2]), R[3] / 2, R[4] / 2, (int *) ptr_of(R[6]));
@@ -824,7 +825,7 @@ static void save_ppm(const char *name)
 static void host_frame(void)            /* once for every picture */
 {
     static const int keys[] = { KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN, KEY_SPACE,
-                                KEY_X, KEY_RETURN, KEY_TAB, KEY_ALT, KEY_P, KEY_S };
+                                KEY_X, KEY_RETURN, KEY_TAB, KEY_ALT, KEY_P, KEY_S, KEY_B };
     static short sound_out[RATE / 60];
     char name[64];
     int i = host_tick++, k;
@@ -844,12 +845,17 @@ static void host_frame(void)            /* once for every picture */
         c = host_seq[step];
         k = c == 'U' ? KEY_UP : c == 'D' ? KEY_DOWN : c == 'L' || c == '<' ? KEY_LEFT
           : c == 'R' || c == '>' ? KEY_RIGHT : c == 'S' ? KEY_SPACE : c == 'X' ? KEY_X
-          : c == 'E' ? KEY_ESCAPE : c == 'T' ? KEY_TAB : 0;
-        hold = c == '<' || c == '>' ? 120 : 10;
-        len = c == '<' || c == '>' ? 121 : 50;
+          : c == 'E' ? KEY_ESCAPE : c == 'T' ? KEY_TAB : c == 'B' ? KEY_B
+          : c == '^' ? KEY_SPACE : 0;
+        hold = c == '<' || c == '>' || c == '^' ? 120 : 10;    /* ^ holds SPACE (flying) */
+        len = c == '<' || c == '>' || c == '^' ? 121 : 50;
         if (k) key_down[k] = (unsigned char) (at < hold);
+        if (c == 'X' && at == 5) {      /* a picture just as the shot leaves */
+            sprintf(name, "seq_%02d_x.ppm", step);
+            save_ppm(name);
+        }
         if (++at >= len) {
-            sprintf(name, "seq_%02d_%c.ppm", step, c == '<' ? 'l' : c == '>' ? 'r' : c);
+            sprintf(name, "seq_%02d_%c.ppm", step, c == '<' ? 'l' : c == '>' ? 'r' : c == '^' ? 'u' : c);
             save_ppm(name);
             if (k) key_down[k] = 0;
             at = 0;

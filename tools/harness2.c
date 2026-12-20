@@ -254,6 +254,7 @@ _kernel_oserror *_kernel_swi(int no, _kernel_swi_regs *in, _kernel_swi_regs *out
                 else if (n == KEY_X) down = bot_fire;
                 else if (n == KEY_ALT) down = force_packs > 0;
                 else if (n == KEY_TAB) down = pad_near && !as_mick;
+                else if (n == KEY_B) down = bombs > 0 && boss_near && ((ticks / 12) & 1);   /* bombs are for the boss */
             }
             R[1] = down ? 0xFF : 0;
         }

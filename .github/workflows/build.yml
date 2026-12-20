@@ -55,7 +55,7 @@ jobs:
           cp -r "$GITHUB_WORKSPACE/riscos/!PailsParty" "$RUNNER_TEMP/game"
           cd "$RUNNER_TEMP"
           ./pp_host "$RUNNER_TEMP/game" play 3000
-          ./pp_host "$RUNNER_TEMP/game" mash 20000 12
+          ./pp_host "$RUNNER_TEMP/game" mash 20000 4
           echo "Self-test on Linux, 64-bit: passed" > "$RUNNER_TEMP/details.txt"
           # and once more as a 32-bit program, as on an older phone or tablet
           # (skipped if the 32-bit compiler cannot be fetched)

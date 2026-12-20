@@ -613,19 +613,32 @@ class Gen2(Gen):
                 choices += [("water_pool", 2), ("water_tunnel", 1), ("lava_pool", 1)]
             if self.baddies < cap and self.world == "normal":
                 choices += [("boo", 3), ("gray", 3)]
+            elif self.baddies < cap and self.world == "danky":
+                choices += [("boo", 2), ("gray", 2), ("colby", 2), ("superball", 3), ("minitak", 3)]
             elif self.baddies < cap:
                 choices += [("boo", 2), ("gray", 2), ("colby", 3)]
             names = [n for n, w in choices for _ in range(w) if n != self.last]
             pick = self.r.choice(names)
             picks += 1
-            if picks % 3 == 0 and self.baddies < cap and self.last not in ("boo", "gray", "colby"):
-                pick = self.r.choice(("gray", "boo") if self.world == "normal" else ("colby", "colby", "gray", "boo"))
+            if picks % 3 == 0 and self.baddies < cap and self.last not in ("boo", "gray", "colby", "superball", "minitak"):
+                if self.world == "danky":
+                    pick = self.r.choice(("superball", "minitak", "superball", "colby", "gray", "boo"))
+                else:
+                    pick = self.r.choice(("gray", "boo") if self.world == "normal" else ("colby", "colby", "gray", "boo"))
             self.last = pick
             if pick == "flat": self.flat(self.r.randint(4, 6), coins=True)
             elif pick == "boo": self.enemy("B")
             elif pick == "gray": self.enemy("G")
             elif pick == "colby": self.enemy("Y")
+            elif pick == "superball": self.enemy("s")
+            elif pick == "minitak": self.enemy("t")
             else: getattr(self, pick)()
+
+    def bombs(self):
+        """A Dank Bomb to pick up (another grows in its place later)."""
+        first = self.x
+        self.flat(5)
+        self.cols[first + 2][12] = "q"
 
     def build2(self, length, powers, specials, ending):
         self.flat(6)
@@ -831,4 +844,63 @@ def act3_level(n, seed):
             specials.append((0.9, g.jet_section))
     ending = {10: end_tony, 15: end_taksee2, 20: end_machine}.get(n, end_flag)
     g.build2(LONGER * (96 + 6 * d), power_list(powers), specials, ending)
-    return sky, 27 + n, ["* ACT 3, LEVEL %d - %s" % (n, name)] + extra, rows_text(add_roof(g.grid()))
+    grid = add_roof(g.grid())
+    if n == 1:
+        grid = secret_hole(grid)                # the way up to the secret level
+    return sky, 27 + n, ["* ACT 3, LEVEL %d - %s" % (n, name)] + extra, rows_text(grid)
+
+
+# ---------------------------------------------------------------- the secret level
+def secret_hole(g):
+    """Act 3 level 1 has a hole in its roof, about a third of the way along,
+    over plain ground with nothing to climb on: only somebody who can fly
+    (Mable) can reach it.  A few coins hang under it as a hint."""
+    w = len(g[0])
+    for c in range(w // 3, w - 60):
+        cols = range(c - 3, c + 6)
+        open_air = all(g[r][cc] == " " for cc in cols for r in range(3, 12)) \
+            and all(g[r][cc] in " R" for cc in cols for r in (1, 2))
+        if open_air and all(g[13][cc] == "#" for cc in cols):
+            for cc in range(c - 1, c + 4):
+                g[1][cc] = g[2][cc] = " "
+            for cc in (c, c + 1, c + 2):
+                g[0][cc] = "S"
+            for r in (4, 6, 8):
+                g[r][c + 1] = "o"
+            return g
+    raise ValueError("no room for the hole in the roof")
+
+
+def end_danky(g):
+    """Danky Boy's arena.  Dank Bombs grow on the ground at the way in and
+    on the two little platforms; Derp 10.53 is locked up behind him."""
+    g.rest(heart=True)
+    first = g.x
+    g.flat(46)
+    for c in (first + 5, first + 6, first + 7, first + 26, first + 27, first + 28):
+        g.cols[c][9] = "="
+    g.cols[first + 6][8] = "q"
+    g.cols[first + 27][8] = "q"
+    g.cols[first + 2][12] = "q"
+    g.cols[first + 3][12] = "h"
+    g.cols[first + 17][12] = "N"
+    g.cols[first + 36][12] = "8"
+    g.cols[first + 42][12] = "F"
+
+
+def secret_level(seed):
+    """The secret level, in the Danky world: (sky, music, comic lines, map
+    text).  It is twice as long as the longest ordinary level."""
+    d = 6
+    g = Gen2(seed, d, "danky")
+    specials = [(f, g.bombs) for f in (0.1, 0.27, 0.44, 0.61, 0.78, 0.92)]
+    g.build2(2 * LONGER * (96 + 6 * 5), (power_list("*>") + power_list("+-")), specials, end_danky)
+    story = ["* THE SECRET LEVEL - The Danky World",
+             "* Up through the hole in the sky... and everything is INSIDE OUT.",
+             "mable: Orange sky? Purple grass? This must be the DANKY WORLD!",
+             "--",
+             "* SuperBalls bounce about in here, and mini Taksees throw them at you.",
+             "* Pick up DANK BOMBS and throw them with B. They go off with a bang!",
+             "danky: I am DANKY BOY. Nobody gets past my laser eyes. NOBODY!"]
+    return "danky", 48, story, rows_text(add_roof(g.grid()))
+
