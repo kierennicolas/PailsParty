@@ -611,6 +611,10 @@ class Gen2(Gen):
                 choices += [("water_pool", 3), ("water_tunnel", 2), ("poster", 3), ("lava_pool", 1)]
             elif self.world == "city":
                 choices += [("water_pool", 2), ("water_tunnel", 1), ("lava_pool", 1)]
+            elif self.world == "bog":           # Estonia's bogs: pools, and planks across them
+                choices += [("water_pool", 4), ("water_tunnel", 1), ("bridge", 3), ("islands", 2)]
+            elif self.world == "coast":         # the seaside
+                choices += [("water_pool", 3), ("water_tunnel", 2), ("islands", 2)]
             if self.baddies < cap and self.world == "normal":
                 choices += [("boo", 3), ("gray", 3)]
             elif self.baddies < cap and self.world == "danky":
@@ -904,3 +908,90 @@ def secret_level(seed):
              "danky: I am DANKY BOY. Nobody gets past my laser eyes. NOBODY!"]
     return "danky", 48, story, rows_text(add_roof(g.grid()))
 
+
+
+# ====================================================================== Act 4
+def end_portal(g):
+    """Level 3: the portal to the real world, spinning at the end of the road."""
+    g.rest(heart=True)
+    first = g.x
+    g.flat(16)
+    for c in range(first + 3, first + 8):
+        g.cols[c][10] = "o"
+    g.cols[first + 11][12] = "U"
+
+
+def end_taksee4(g):
+    """Taksee, landed in Kaali crater; then the flag."""
+    g.rest(heart=True)
+    first = g.x
+    g.flat(34)
+    for c in (first + 5, first + 6):
+        g.cols[c][9] = "="
+    g.cols[first + 5][8] = "h"
+    g.cols[first + 16][12] = "X"
+    for c in range(first + 10, first + 15):
+        g.cols[c][10] = "o"
+    g.cols[first + 30][12] = "F"
+
+
+# Act 4: (number, world, difficulty, sky, power-ups, name, extra comic lines)
+PLAN4 = [
+    (1, "normal", 3, "day", "*>", "Home at Last?",
+        ["* The Machine is in bits and Pail has gone. But something, somewhere, is humming."]),
+    (2, "normal", 3, "forest", "+-", "The Humming Wood", []),
+    (3, "normal", 4, "storm", ">*", "The Portal",
+        ["* The humming is just over the hill now. Something bright is spinning in the air..."]),
+    (4, "estonia", 3, "birch", "*+", "Big Egg Hill",
+        ["* Suur Munamagi - Big Egg Hill - is the highest place in Estonia: 318 metres up."]),
+    (5, "estonia", 3, "forest", ">-", "Half of It Is Forest",
+        ["* Half of Estonia is forest. Mind the Boohaloos behind the trees."]),
+    (6, "bog", 4, "bog", "+*", "The Fifth Season",
+        ["* Soomaa has FIVE seasons. In the fifth one the rivers flood and people go about by boat.",
+         "* You have no boat. Take a deep breath!"]),
+    (7, "bog", 4, "bog", "*>", "The Bog Walk",
+        ["* About a fifth of Estonia is bog. Keep to the planks!"]),
+    (8, "coast", 4, "baltic", "-+", "Parnu Beach",
+        ["* Parnu is Estonia's summer capital. Today the beach belongs to Colby."]),
+    (9, "estonia", 4, "snow", ">*", "The Ice Road",
+        ["* In a cold winter you can DRIVE to the islands - over the frozen sea."]),
+    (10, "estonia", 5, "windmill", "+-", "Kaali Crater",
+        ["* A meteorite fell on the island of Saaremaa thousands of years ago, and left a round lake.",
+         "taksee: Something else has just landed here. ME."]),
+    (11, "estonia", 4, "windmill", "*+", "Windmill Island",
+        ["* Estonia has more than two thousand islands. This one has windmills."]),
+    (12, "coast", 5, "baltic", ">-", "The Old Lighthouse",
+        ["* Kopu lighthouse has been shining for about five hundred years."]),
+    (13, "estonia", 5, "aurora", "+*", "Northern Lights",
+        ["* On a clear winter night the sky itself puts on a show."]),
+    (14, "coast", 5, "baltic", "*>", "The Giant Stones",
+        ["* The ice carried these giant stones here long, long ago, and left them on the shore."]),
+    (15, "estonia", 5, "midsummer", "-+", "Midsummer Night",
+        ["* Jaanipaev! The night hardly gets dark at all, and everybody lights a bonfire."]),
+    (16, "estonia", 5, "midsummer", ">*", "The Giant Swing",
+        ["* Kiiking is an Estonian sport: swing so high that you go right over the top!"]),
+    (17, "bog", 6, "bog", "+-", "Mist on the Moor", []),
+    (18, "estonia", 6, "tallinn", "*+", "Tallinn Old Town",
+        ["* Tallinn's walls and towers have stood for hundreds of years.",
+         "* One of the towers is called Fat Margaret. Do not tell her we said so."]),
+    (19, "estonia", 6, "tallinn", ">-", "Up Toompea Hill",
+        ["* At the top of the hill stands Tall Hermann, flying the blue, black and white flag."]),
+    (20, "estonia", 6, "song", "+*", "The Song Festival",
+        ["pail: You used MY machine. So I have built a BIGGER one!",
+         "* Thousands of singers have stopped to watch.",
+         "* Remember: lightning and water do not mix..."]),
+]
+LAST4 = 20
+
+
+def act4_level(n, seed):
+    """Everything about Act 4 level n: (sky, music, comic lines, map text)."""
+    num, world, d, sky, powers, name, extra = PLAN4[n - 1]
+    g = Gen2(seed, d, world)
+    specials = []
+    if world in ("bog", "coast"):
+        specials.append((0.3, g.water_pool))
+        specials.append((0.72, g.water_tunnel))
+    ending = {3: end_portal, 10: end_taksee4, 20: end_mega}.get(n, end_flag)
+    g.build2(LONGER * (96 + 6 * d), power_list(powers), specials, ending)
+    return sky, 48 + n, ["* ACT 4, LEVEL %d - %s" % (n, name)] + extra, rows_text(add_roof(g.grid()))

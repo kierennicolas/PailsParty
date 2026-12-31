@@ -12,6 +12,7 @@ static FILE *test_fopen(const char *name, const char *mode);
 #undef main
 #undef fopen
 #include "font8.h"
+#include "housebot.h"
 
 static const char *base;
 static char path[512];
@@ -73,6 +74,16 @@ static void blit(int *s, int ox, int oy_bottom, int *scale)
     unsigned char *img = (unsigned char *) s + s[8], *msk = (unsigned char *) s + s[9], c[3];
     int dw = scale ? w * scale[0] / scale[2] : w, dh = scale ? h * scale[1] / scale[3] : h;
     int x, y, sx, sy, top = VIEW_H - oy_bottom - dh;
+    if (s[10] == 0x301680B5) {          /* 16 million colours: the 3D picture */
+        unsigned int *p32 = (unsigned int *) img, v;
+        w = s[4] + 1; dw = scale ? w * scale[0] / scale[2] : w;
+        if (ox < 0 || top < 0 || ox + dw > VIEW_W || top + dh > VIEW_H) { printf("BAD VIEW PLOT %d,%d %dx%d\n", ox, top, dw, dh); exit(3); }
+        for (y = 0; y < dh; y++) for (x = 0; x < dw; x++) {
+            v = p32[(y * h / dh) * w + x * w / dw];
+            c[0] = v & 255; c[1] = (v >> 8) & 255; c[2] = (v >> 16) & 255; px_set(ox + x, top + y, c);
+        }
+        return;
+    }
     if (s[10] != 28) { printf("BAD SPRITE MODE %d\n", s[10]); exit(3); }
     if (dw <= 0 || dh <= 0) return;
     for (y = 0; y < dh; y++) for (x = 0; x < dw; x++) {
@@ -168,7 +179,12 @@ static void bot(void)
         if (bot_jump && rand() % 4 == 0) bot_jump = 0;
     } else if (vy >= 0) bot_jump = 0;
     { static int air_ticks; air_ticks = on_ground ? 0 : air_ticks + 1;      /* a flier: an ordinary-sized jump, then let go */
-      if (hero[hero_no].flies && !on_ground && !in_water && air_ticks > 40) bot_jump = 0; }
+      if (hero[hero_no].flies && !on_ground && !in_water && air_ticks > 40) bot_jump = 0;
+      if (hero[hero_no].flies && !on_ground && !in_water && getenv("FLY_HOLD")) {   /* a flier over a hole keeps flying */
+          int r3, hole = 1, c3 = ((px >> FP) + 16) / TILE;
+          for (r3 = 0; r3 < ROWS; r3++) if (solid(tile_at(c3, r3)) && r3 > 2) hole = 0;
+          if (hole || !solid(tile_at(c3 + 1, ROWS - 1))) bot_jump = (py >> FP) > 150;
+      } }
     if (in_water) bot_jump = (ticks / 14) & 1;                       /* swim: tap, tap, tap */
     if (slam_t > 0 && slam_t < 16 && !getenv("NO_DODGE")) bot_jump = 1;                     /* Taksee's fist is coming down: jump! */
     for (i = 0; i < baddies; i++) if (baddie[i].alive && baddie[i].type == B_DESTROY && (px >> FP) > (baddie[i].x >> FP) + baddie[i].w - 8 && abs((baddie[i].x >> FP) - (px >> FP)) < 700) {
@@ -238,7 +254,13 @@ _kernel_oserror *_kernel_swi(int no, _kernel_swi_regs *in, _kernel_swi_regs *out
     case SWI_OS_Byte:
         if (R[0] == 129) {
             int n = 256 - R[1], down = 0;
-            if (in_shop) {
+            if (in_house) {                 /* the robot plays the real house */
+                static long thought = -1;
+                if (thought != ticks) { thought = ticks; housebot(); }
+                if (getenv("HOUSE_TEST")) hb_test = atoi(getenv("HOUSE_TEST"));
+                down = n == KEY_LEFT ? hb_left : n == KEY_RIGHT ? hb_right : n == KEY_UP ? hb_up : n == KEY_X ? hb_fire : n == KEY_ESCAPE ? hb_esc : 0;
+                if (n == KEY_TAB && getenv("HOUSE_MAP")) down = (ticks % 900) < 12 || ((ticks + 450) % 900) < 12;   /* look at the map now and then */
+            } else if (in_shop) {
                 if (n == KEY_ESCAPE) down = (int) ((ticks / 9) & 1);
             } else if (in_editor) {
                 static int esc_n; if (n == KEY_ESCAPE) down = ef > (editor_mode == 2 ? 380 : 130) && esc_n++ < 4;
@@ -334,6 +356,9 @@ _kernel_oserror *_kernel_swi(int no, _kernel_swi_regs *in, _kernel_swi_regs *out
             if ((int *) (long) R[1] == buf_area) {          /* the finished picture goes to the screen */
                 static int was_prompt;
                 frames++;
+                if (in_house) seen_n = 0;       /* (the house never wipes the screen: forget its words each picture) */
+                if (getenv("SHOT_EVERY") && frames % atoi(getenv("SHOT_EVERY")) == 0) { dump_tag = "every"; dump_next = 1; }
+                if (in_house && getenv("HOUSE_SHOTS") && frames % atoi(getenv("HOUSE_SHOTS")) == 0) { dump_tag = hpad_open ? "lock" : hboss >= 3 ? "garden" : "house"; dump_next = 1; }
                 if (getenv("PROGRESS") && frames % 5000 == 0) { printf("  frame %d: level %d x=%d y=%d hearts %d KOs %d baddies beaten %d bosses %d\n", frames, level_no, px >> FP, py >> FP, hearts, kos, st_beaten, bosses); fflush(stdout); }
                 if (in_editor) { ef++; if (editor_mode == 2 ? (ef == 20 || ef == 189 || ef == 200 || ef == 339 || ef == 360) : (ef == 92 || ef == 120)) { dump_tag = "editor"; dump_next = 1; } }
                 if (!in_menu && !prompt && !in_choose && !in_editor && !in_shop) { static int lastlev, since; if (level_no != lastlev) { lastlev = level_no; since = 0; } if (++since == 150 && getenv("LEVEL_SHOTS")) { dump_tag = "level"; dump_next = 1; } latched = 0; play_frames++; if (play_frames % 420 == 200 && play_frames < 420 * 5) { dump_tag = "play"; dump_next = 1; } }
@@ -411,6 +436,7 @@ int _kernel_oswrch(int ch)
             if (ends("Time ") && seen_n < 60) { mini_frames++; if (mini_frames == 40 || mini_frames == 140 || mini_frames == 600) { dump_tag = "mini"; dump_next = 2; } }
             if (ends("CHOOSE YOUR")) { static int n; in_choose = 1; if (n++ == 0) { dump_tag = "choose"; dump_next = 2; } }
             if (ends("MUSIC")) { in_editor = 1; editor_seen = 1; }
+            if (ends("MACHINE WORKS!") && !latched && !in_house) { static int n; if (n++ == 0) { printf("house complete: %ld ticks, pieces %d of %d, hearts lost %d, wrong numbers tried %d, fights lost %d\n", ticks, coins, total_coins, st_lost, hb_wrongs, hb_losses); levels_done++; } }
             if (ends("COMPLETE!") && !ends("WORLD COMPLETE!") && !latched) {
                 latched = 1;
                 printf("level %d complete: %ld ticks, coins %d/%d, baddies %d/%d, hearts lost %d\n", level_no, ticks - level_start, coins, total_coins, st_beaten, st_baddies, st_lost);

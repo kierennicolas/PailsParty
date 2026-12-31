@@ -1,12 +1,17 @@
 # Pail's Party
 
-A platform game in three acts, by **Judas Studios**.
+A platform game in four acts, by **Judas Studios**.
 (C) Jude Daniel Lovell McCabe 2026.
 
 The characters are Jude's own drawings. The game was written for
 **RISC OS 5** on an Acorn-style computer (an Elesar Titanium) and also runs
 on **Android** tablets. Both versions are the same game, built from the same
 C source file.
+
+There are eighty long levels and a secret one. Part-way through Act 4 the
+game steps out of the cartoon into a 3D house (in the style of the first
+3D games of the 1990s), where the pieces of a machine have to be found
+room by room before the story carries on through a cartoon Estonia.
 
 ## Get the game
 
@@ -54,6 +59,7 @@ corners.
 | **JUMP** | Jump; choose in menus; next page of the story | Space |
 | **FIRE** | Use the character's power | X or Return |
 | **MICK** | Change to The Mick at a jet-pack sign, and back again | Tab |
+| **MAP** | In the 3D house of Act 4: show the map of the floor | Tab |
 | **x2** | Switch on double force | Alt |
 | **BOMB** | Throw a Dank Bomb (secret level) | B |
 | **II** (top right) | Pause menu; also goes back | Escape |
@@ -65,6 +71,11 @@ about, so "SPACE to choose" means the JUMP button.
 sign (in home-made worlds too); it lights up when you are standing at one.
 **x2** only appears when you have bought double force in the shop, and
 **BOMB** only while you are carrying Dank Bombs.
+
+In the **3D house** of Act 4 the up and down arrows walk forwards and
+backwards (they grow to full size there), left and right turn, **FIRE**
+opens or looks at whatever is in front of you and throws snowballs in the
+garden, and the MICK button becomes **MAP**.
 
 The version number is shown, small, in the bottom left corner of the
 screen, so you can always tell which build is installed.
@@ -89,7 +100,7 @@ force, Escape or Start to pause).
 | --- | --- |
 | `riscos/!PailsParty` | The whole RISC OS application: the game source (`c/main`), levels, comics, pictures, `!Help` |
 | `android` | The Android app: a small layer that stands in for RISC OS, the touch buttons, and the build files |
-| `tools` | The programs that made the levels and the sprite file, and a test stand-in for RISC OS |
+| `tools` | The programs that made the levels, the sprite file and the pictures of the 3D house, and a test stand-in for RISC OS |
 | `art/characters` | Jude's drawings, cut out, as the sprite builder uses them |
 | `.github/workflows` | Instructions for GitHub to build the app and publish each release |
 
@@ -107,7 +118,9 @@ built. So a change to the game, a level or a drawing reaches both versions.
 Every change pushed to the `main` branch makes GitHub:
 
 1. run the Android layer as an ordinary Linux program that plays the start
-   of the game by itself, to check that it draws and makes sound;
+   of the game by itself, to check that it draws and makes sound, and then
+   lets a test robot walk right through the 3D house (every piece, both
+   chests, and the fight in the garden);
 2. build `PailsParty.apk`;
 3. zip `riscos/!PailsParty` with its RISC OS file types;
 4. publish both as a new release.
@@ -130,6 +143,9 @@ run `./gradlew assembleRelease` inside it. The APK appears in
 python3 tools/make_assets2.py 'riscos/!PailsParty' art/characters /tmp/preview
 ```
 
-rebuilds the sprite file, all sixty levels, the secret level and the comics (needs Python
-with Pillow). `tools/seeds.json` chooses which generated level is used for
+rebuilds the sprite file, all eighty levels, the secret level, the 3D house
+and the comics (needs Python with Pillow). The walls, floors and furniture
+of the house are drawn by `tools/house_assets.py`; its rooms are the text
+maps in `riscos/!PailsParty/Levels/House`. There are no photographs in the
+game. `tools/seeds.json` chooses which generated level is used for
 each level number.

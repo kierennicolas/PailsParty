@@ -56,6 +56,11 @@ jobs:
           cd "$RUNNER_TEMP"
           ./pp_host "$RUNNER_TEMP/game" play 3000
           ./pp_host "$RUNNER_TEMP/game" mash 20000 4
+          # a robot walks through the 3D house of Act 4 from a saved game: every
+          # piece, both chests (a wrong number first), and Pail (losing once first)
+          house_save='act 4\nlevel 3\nhero 3\ncoins 0\npurse 0\nshield 0\nforce 0\ncheckx -10\nchecky 0\n'
+          printf "$house_save" > "$RUNNER_TEMP/game/SaveGame"
+          ./pp_host "$RUNNER_TEMP/game" house 60000 3
           echo "Self-test on Linux, 64-bit: passed" > "$RUNNER_TEMP/details.txt"
           # and once more as a 32-bit program, as on an older phone or tablet
           # (skipped if the 32-bit compiler cannot be fetched)
@@ -66,6 +71,8 @@ jobs:
             rm -rf "$RUNNER_TEMP/game" && cp -r "$GITHUB_WORKSPACE/riscos/!PailsParty" "$RUNNER_TEMP/game"
             cd "$RUNNER_TEMP"
             ./pp_host32 "$RUNNER_TEMP/game" play 3000
+            printf "$house_save" > "$RUNNER_TEMP/game/SaveGame"
+            ./pp_host32 "$RUNNER_TEMP/game" house 60000 3
             echo "Self-test on Linux, 32-bit: passed" >> "$RUNNER_TEMP/details.txt"
           else
             echo "32-bit test skipped"
@@ -121,11 +128,12 @@ jobs:
           cp "$1" out/PailsParty.apk
           ls -l out
           unzip -l out/PailsParty.apk > "$RUNNER_TEMP/inside.txt"
-          grep -E 'lib/|classes|AndroidManifest|assets/game/(Sprites|Levels/Level1$|Levels/Act3L20$|Worlds/)' "$RUNNER_TEMP/inside.txt"
+          grep -E 'lib/|classes|AndroidManifest|assets/game/(Sprites|Levels/Level1$|Levels/Act3L20$|Levels/Act4L20$|Levels/House$|Worlds/)' "$RUNNER_TEMP/inside.txt"
           # the things the app cannot run without
           grep -c 'lib/arm64-v8a/libpailsparty.so' "$RUNNER_TEMP/inside.txt"
           grep -c 'assets/game/Sprites' "$RUNNER_TEMP/inside.txt"
-          test "$(grep -c 'assets/game/Levels/' "$RUNNER_TEMP/inside.txt")" -ge 60
+          test "$(grep -c 'assets/game/Levels/' "$RUNNER_TEMP/inside.txt")" -ge 85
+          grep -c 'assets/game/Levels/House$' "$RUNNER_TEMP/inside.txt"
           sdk="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           signer=$(ls "$sdk"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1 || true)
           if [ -n "$signer" ]; then

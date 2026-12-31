@@ -1,0 +1,21 @@
+; HOW TO WRITE THE COMIC
+; Each line below is one comic panel.  Three panels fit on a page.
+;
+;   who: words        a speech bubble
+;   who/Name: words   who's picture, but with Name on the name tag
+;   * words           a yellow storyteller box
+;   > who: words      who runs away across the panel
+;   --                start a new page
+;
+; who can be:  wand  monnie  mable  box  pail  boo  gray  radio
+;              carbs  tony  flapjack  colby  taksee  mick  albert
+;              derp  danky
+; Keep each bubble to about 100 letters.
+; Lines starting with ; (like these) are ignored.
+* PAIL'S PARTY 4: BACK TO REALITY
+* The mass destruction machine is in bits. Pail has gone. Everybody is home again.
+wand: It is quiet at last.
+--
+albert: Too quiet. Can you hear that humming?
+* It is coming from over the hills. And it is getting louder.
+flapjack: That is NOT one of my inventions.

@@ -54,6 +54,8 @@ public class MainActivity extends Activity {
     static final int HINT_FORCE = 4;        /* double force has been bought         */
     static final int HINT_FORCE_NOW = 8;    /* ...and can be switched on            */
     static final int HINT_BOMB = 16;        /* carrying Dank Bombs                  */
+    static final int HINT_HOUSE = 32;       /* in the 3D house: Tab is its MAP, and
+                                               the up and down arrows walk          */
 
     /* The key numbers the game asks RISC OS about */
     static final int K_LEFT = 26, K_RIGHT = 122, K_UP = 58, K_DOWN = 42;
@@ -231,7 +233,8 @@ public class MainActivity extends Activity {
     /* One button on the glass */
     static final class Button {
         final int key;
-        final String label, small;
+        String label;                   /* (the Tab button is MICK or MAP)   */
+        final String small;
         float x, y, r;
         boolean down;
         boolean shown = true;           /* hidden buttons cannot be pressed   */
@@ -280,6 +283,7 @@ public class MainActivity extends Activity {
         private final boolean[] onButton = new boolean[32]; /* finger first came down on a button */
         private boolean mouseMode;
         private int mouseX, mouseY, hints = -1;
+        private float unit = 1f, tall = 1f;
         private float tapLeft, tapRight;    /* the middle of the screen, clear of the buttons */
         private String message;             /* set if the game had to give up */
 
@@ -303,8 +307,9 @@ public class MainActivity extends Activity {
 
             left.put(1.25f * u, h - 2.2f * u, 1.0f * u);
             right.put(3.55f * u, h - 2.2f * u, 1.0f * u);
-            up.put(2.4f * u, h - 4.0f * u, 0.7f * u);
-            down.put(2.4f * u, h - 0.75f * u, 0.7f * u);
+            unit = u;
+            tall = h;
+            placeUpDown((hints & HINT_HOUSE) != 0 && hints != -1);
             jump.put(w - 1.5f * u, h - 1.7f * u, 1.2f * u);
             fire.put(w - 3.9f * u, h - 1.3f * u, 0.95f * u);
             mick.put(w - 1.2f * u, h - 4.3f * u, 0.7f * u);
@@ -318,6 +323,18 @@ public class MainActivity extends Activity {
             scrollRight.put(w - 0.7f * u, h / 2f, 0.6f * u);
             leave.put(w - 0.8f * u, 0.8f * u, 0.6f * u);
             edge.setStrokeWidth(Math.max(2f, u / 30f));
+        }
+
+        /* Up and down are small while they only jump and duck; in the 3D
+           house they are how you walk, so there they are full size. */
+        private void placeUpDown(boolean walking) {
+            if (walking) {
+                up.put(2.4f * unit, tall - 4.2f * unit, 0.95f * unit);
+                down.put(2.4f * unit, tall - 0.8f * unit, 0.75f * unit);
+            } else {
+                up.put(2.4f * unit, tall - 4.0f * unit, 0.7f * unit);
+                down.put(2.4f * unit, tall - 0.75f * unit, 0.7f * unit);
+            }
         }
 
         /* Every key up: used when the buttons change or the app is put away */
@@ -456,6 +473,8 @@ public class MainActivity extends Activity {
                 mouseMode = wanted;
                 hints = now;
                 mick.shown = (now & HINT_MICK) != 0;
+                mick.label = (now & HINT_HOUSE) != 0 ? "MAP" : "MICK";
+                placeUpDown((now & HINT_HOUSE) != 0);
                 mick.glow = (now & HINT_MICK_NOW) != 0;
                 force.shown = (now & HINT_FORCE) != 0;
                 force.glow = (now & HINT_FORCE_NOW) != 0;

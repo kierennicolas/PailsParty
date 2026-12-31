@@ -268,6 +268,21 @@ static void blit(int *s, int ox, int oy_bottom, int *scale)
     int x, y, sx, sy, top = VIEW_H - oy_bottom - dh, x_from, x_to;
     int masked = s[9] != s[8];
 
+    if (s[10] == 0x301680B5) {          /* 16 million colours: the 3D picture */
+        const uint32_t *p32 = (const uint32_t *) img;
+        w = s[4] + 1;
+        dw = scale != NULL ? w * scale[0] / scale[2] : w;
+        if (dw <= 0 || dh <= 0) return;
+        for (y = 0; y < dh; y++) {
+            if (top + y < cy0 || top + y > cy1) continue;
+            sy = y * h / dh;
+            for (x = 0; x < dw; x++) {
+                if (ox + x < cx0 || ox + x > cx1) continue;
+                fb[top + y][ox + x] = 0xFF000000u | p32[sy * w + x * w / dw];
+            }
+        }
+        return;
+    }
     if (s[10] != 28 || dw <= 0 || dh <= 0) return;
     x_from = ox < cx0 ? cx0 - ox : 0;
     x_to = ox + dw - 1 > cx1 ? cx1 - ox : dw - 1;
@@ -568,7 +583,9 @@ _kernel_oserror *_kernel_swi(int no, _kernel_swi_regs *in, _kernel_swi_regs *out
                       | (pad_near ? 2 : 0)
                       | (force_packs > 0 || force_hits > 0 ? 4 : 0)
                       | (force_packs > 0 && force_hits == 0 ? 8 : 0)
-                      | (bombs > 0 ? 16 : 0);       /* 16 carrying Dank Bombs */
+                      | (bombs > 0 ? 16 : 0)        /* 16 carrying Dank Bombs */
+                      | (in_house ? 32 + 1 : 0);    /* 32 in the real house: the
+                                                       Tab button is its MAP */
                 return NULL;
             }
             blit((int *) ptr_of(R[2]), R[3] / 2, R[4] / 2, (int *) ptr_of(R[6]));
@@ -797,13 +814,19 @@ JNIEXPORT jstring JNICALL JAVA(nativeMessage)(JNIEnv *env, jclass c)
 /* ------------------------------------------------------------------ */
 /* A test on an ordinary computer.  The game runs as fast as it can on */
 /* a pretend clock while this presses keys and saves pictures.         */
-/*   pp_host <game folder> [play|mash] [frames] [seed]                 */
+/*   pp_host <game folder> [play|mash|house|housemash] [frames] [seed] */
 /* "play" taps SPACE through the story, then walks right and jumps.    */
 /* "mash" presses keys and moves the mouse at random.                  */
+/* "house" and "housemash" carry on a saved game that is in the real   */
+/* house of Act 4: a robot plays it through, or keys at random.        */
 /* ------------------------------------------------------------------ */
 static int host_mash, host_frames = 1500, host_tick, host_shots;
 static const char *host_seq;            /* "seq" mode: one letter for each key tap */
 static int host_edit;                   /* "edit" mode: then scribble in the level maker */
+static int host_house;                  /* "house" mode: a robot plays the real house of
+                                           Act 4, from a saved game (2 = it has been
+                                           indoors, 3 = and came out the far end) */
+#include "housebot.h"
 static long host_loud, host_samples;
 static int host_peak;
 
@@ -838,7 +861,7 @@ static void host_frame(void)            /* once for every picture */
         static int step, at;
         int n = (int) strlen(host_seq), c, k = 0, hold, len;
         if (step >= n) {
-            if (!host_edit) pp_exit(0);
+            if (!host_edit && !host_house && !host_mash) pp_exit(0);
             host_seq = NULL;            /* now in the level maker: start scribbling */
             return;
         }
@@ -863,7 +886,31 @@ static void host_frame(void)            /* once for every picture */
         }
         return;
     }
-    if (host_edit) {
+    if (host_house) {
+        if (in_house) {
+            housebot();
+            key_down[KEY_LEFT] = (unsigned char) hb_left;
+            key_down[KEY_RIGHT] = (unsigned char) hb_right;
+            key_down[KEY_UP] = (unsigned char) hb_up;
+            key_down[KEY_X] = (unsigned char) hb_fire;
+            key_down[KEY_ESCAPE] = (unsigned char) hb_esc;
+            key_down[KEY_SPACE] = 0;
+            host_house = 2;
+            if (i % 700 == 350 && host_shots < 40) {
+                sprintf(name, "house_%02d.ppm", host_shots++);
+                save_ppm(name);
+            }
+        } else if (host_house == 2) {
+            printf("the robot finished the house: %d of %d pieces, %d hearts lost, "
+                   "%d wrong numbers tried, %d fights lost\n",
+                   coins, total_coins, st_lost, hb_wrongs, hb_losses);
+            key_down[KEY_ESCAPE] = 0;
+            host_house = 3;
+            pp_exit(0);
+        } else {
+            key_down[KEY_SPACE] = (unsigned char) ((i % 40) < 5);   /* past any page on the way in */
+        }
+    } else if (host_edit) {
         /* Random mouse work in the level maker: mostly drawing on the
            world, often picking a piece or turning the page, now and then
            scrolling along.  The buttons along the bottom are left alone. */
@@ -910,6 +957,15 @@ int main(int argc, char **argv)
     if (argc > 2) host_mash = strcmp(argv[2], "mash") == 0;
     if (argc > 3 && strcmp(argv[2], "seq") == 0) { host_seq = argv[3]; argc = 3; }
     if (argc > 2 && strcmp(argv[2], "edit") == 0) { host_seq = "WWDDSWSW"; host_edit = 1; }
+    if (argc > 2 && strcmp(argv[2], "housemash") == 0) {   /* random keys, indoors */
+        host_seq = "WWDSW";
+        host_mash = 1;
+    }
+    if (argc > 2 && strcmp(argv[2], "house") == 0) {
+        host_seq = "WWDSW";
+        host_house = 1;
+        if (argc > 4) hb_test = atoi(argv[4]);  /* (see housebot.h) */
+    }
     if (argc > 3) host_frames = atoi(argv[3]);
     if (argc > 4) srand((unsigned) atoi(argv[4]));
     if (host_frames < 10) host_frames = 10;
@@ -924,6 +980,7 @@ int main(int argc, char **argv)
     if (last_message[0]) printf("the game said: %s", last_message);
     printf("positions beyond what RISC OS can take: %ld\n", host_bad_plots);
     if (last_message[0]) return 1;                  /* the game gave up */
+    if (host_house) return host_house == 3 ? 0 : 1; /* the robot must get right through */
     if (host_mash || host_seq != NULL || host_edit) return 0;   /* random keys may choose "Quit" early */
     return frames > 100 && host_loud > 0 ? 0 : 1;   /* it must have drawn and made sound */
 }

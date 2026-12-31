@@ -1,0 +1,133 @@
+; PAIL'S PARTY 4 - THE REAL HOUSE
+;
+; Three floors, from the top down.  Each floor is a map made of letters,
+; one letter for each square of floor (a square is about 40 cm across).
+; Lines starting with ; are remarks.  Change the maps and the house changes!
+;
+;   .  floor              1 to 6  floor, and "this is room number..."
+;   +  where you arrive   ~  a rag rug
+;   *  a piece of the machine on the floor
+;   $  a piece lying on top of the furniture next to it
+;   ?  maybe a piece (the room's line says how many of its ? and % are used)
+;   %  maybe a piece on top of the furniture next to it
+;   7 8 9  a note on the wall with the RED, BLUE and GREEN number of the code
+;
+; Walls:      #  pine boards   W  wallpaper   P  plaster   M  marble   F  fir trees
+; On walls:   =  window   w  window with curtains   B  white bookcase   b  pine bookcase
+;             T  television   J  painting   I  clocks and antlers   N  coats   Z  shelves
+;             C  chimney   V  stone stove   L  firewood   A  washing machine
+;             Y  sauna stove   K  kitchen   R  shower   Q  water tank   g  balcony door
+; Furniture:  s  sofa   t  table   l  flowery table   x  THE CHEST (needs its code)
+;             e  bed   k  blue bed   d  desk   n  bench   v  high bench   u  cupboard
+;             h  half-height wall   f  folded table   o  toilet   j  trolley
+;             U  the stairs you came down
+; Things:     r c a  chairs   q  globe   y  plant   ^  panda hat (on a bed)
+;             z  bucket (on a bench)   m  the machine   !  where Pail turns up
+;             & ( )  Albert, Carbs roller, Tony
+;
+; @room number  floor-picture  ceiling-picture (or sky)  how-many-maybes  name
+; @door letter rooms        a door that opens when those rooms have no pieces left
+; @stairs letter rooms      stairs down, open when those rooms are done
+; @shut letter picture words   a door that never opens, and what it says
+; @say letter words         what a friend says when you come near
+; @face N, E, S or W        which way you look when you arrive
+
+@floor THE TOP FLOOR
+@room 1 f_boards f_ceiling 0 Jude's Room
+@room 2 f_boards f_ceiling 0 The Upstairs Hallway
+@door D 1
+@stairs S 2
+@shut O t_oob OUT OF BOUNDS!  NOBODY GOES IN THERE.
+@say & ALBERT: FIND EVERY PIECE OF THE MACHINE!
+@say ( CARBS ROLLER: BAZINGER!
+@face W
+@map
+#TTT##====#bbb###
+#u$uhSSSSS....$e#
+#...hSSSSS..*.ee#
+#..*hhhhhh.*..ee#
+#.2...........ee#
+#....a........ee#
+7........*...*..#
+#......xxx....r.#
+#..*...xxx......9
+#.c.t$..........#
+#*.............q#
+###8####OO##DD#######
+          #.1....$e#
+          b...~~~.eeJ
+          b&..~~~+e^#
+          b.(.~~~.ee#
+          #*......ee#
+          #y.dd$...*#
+          ###===#####
+@end
+
+@floor THE GROUND FLOOR
+@room 1 f_parquet f_ceiling 0 The Living Room
+@room 2 f_parquet f_ceiling 0 The Hallway
+@room 3 f_tiles f_ceiling 0 The Kitchen
+@room 4 f_tiles f_ceiling 0 The Toilet
+@door D 1
+@door E 2
+@door G 2
+@stairs S 1234
+@shut X t_doorx THE FRONT DOOR IS LOCKED.  IT IS COLD OUT THERE!
+@shut g t_balcony BRRR!  THE BALCONY IS TOO COLD TODAY.
+@say ) TONY: I DID NOT EAT THE BISCUITS.  HONEST.
+@face S
+@map
+WWWWWWWBBwwWWWW8WWW
+WWWg....*d$Bff....W
+WWWg.......B...xx.W
+WWWW........UU....W
+Wss*.*.tt...UU....W
+Wss..tttt.*.UU....9
+7ss...t$....1+....W
+Ws$.......*..hhh..W
+Wss.......CCCSSSSSW
+W........*CCCSSSSSW
+WBBBWDDBBBWWWWWWWWW
+W2......*W3......uW
+W....*...E...tt..uW
+W.*......E...t$).$W
+WMGGMWWXXW*......uW
+M4..oM   W.....*..W
+M*...M   WKKKKKKKKW
+M...*M
+MMMMMM
+@end
+
+@floor THE BOTTOM FLOOR
+@room 1 f_laminate f_ceiling 4 The Second Living Room
+@room 2 f_tiles f_ceiling 2 The Laundry
+@room 3 f_tiles f_ceiling 3 The Shower Room
+@room 4 f_tiles f_ceiling 2 The Sauna
+@room 5 f_snow sky 0 The Garden
+@door D 1
+@door E 1
+@door G 3
+@door X 1234 t_doorx
+@face E
+@map
+######ZZZ####PPPPP########
+#UU........1D2.?..A#######
+#UU+........D.?..?A#######
+#....?......N?...?P#######
+#V..ll..?..NPPPPPP########
+#V..l%.~~~..E3.?..MY4..v##
+#L...?.~~~.?E.j..?G.?.nv##
+#e^..kk%kk..#?....G...zv##
+##XX##===####..?..M?..nv##
+F...........#.?...M..?%v##
+F...........#MRRQMM#######
+F...........##############
+F...5....................F
+F........................F
+F................m.......F
+F........................F
+F........................F
+F....................!...F
+F........................F
+FFFFFFFFFFFFFFFFFFFFFFFFFF
+@end

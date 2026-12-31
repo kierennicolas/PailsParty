@@ -593,11 +593,13 @@ def sprite_bytes(name, c):
                       w // 4 - 1, h - 1, 0, 31, 44, 44 + len(img), 28)
     return hdr + bytes(img) + bytes(msk)
 
-def sprite_file(items):
-    body = b"".join(sprite_bytes(n, c) for n, c in items)
-    return struct.pack("<III", len(items), 16, 16 + len(body)) + body
+def sprite_file(items, more=(0, b"")):
+    body = b"".join(sprite_bytes(n, c) for n, c in items) + more[1]
+    return struct.pack("<III", len(items) + more[0], 16, 16 + len(body)) + body
 
-open(os.path.join(APP, "Sprites"), "wb").write(sprite_file(SPRITES))
+# ...and the walls, floors and furniture of the real house in Pail's Party 4
+import house_assets
+open(os.path.join(APP, "Sprites"), "wb").write(sprite_file(SPRITES, house_assets.sprite_blobs()))
 icon = Image.open(os.path.join(CHARS, "pail.png")).convert("RGBA")
 ic = character("pail", 34)
 row_w = len(ic[0])
@@ -778,11 +780,12 @@ if os.environ.get("SHORT_TEST"):                 # short levels, for testing how
     SEEDS = {str(n): n * 100 for n in range(1, levelgen.LAST + 1)}
     SEEDS.update({"a%d" % k: 7000 + k * 100 for k in range(1, levelgen.LAST2 + 1)})
     SEEDS.update({"c%d" % k: 11000 + k * 100 for k in range(1, levelgen.LAST3 + 1)})
+    SEEDS.update({"d%d" % k: 14000 + k * 100 for k in range(1, levelgen.LAST4 + 1)})
 else:
     SEEDS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "seeds.json")))
 for old in (glob.glob(os.path.join(APP, "Levels", "Level*")) + glob.glob(os.path.join(APP, "Levels", "Hell*"))
             + glob.glob(os.path.join(APP, "Levels", "Act2*")) + glob.glob(os.path.join(APP, "Levels", "Vortex"))
-            + glob.glob(os.path.join(APP, "Levels", "Act3*"))):
+            + glob.glob(os.path.join(APP, "Levels", "Act3*")) + glob.glob(os.path.join(APP, "Levels", "Act4*"))):
     os.remove(old)
 LEVELS = []
 def write_level(leaf, title, sky, music, story, body):
@@ -861,6 +864,50 @@ for n in range(1, levelgen.LAST3 + 1):
 # the secret level (through the hole in the roof of Act 3 level 1)
 sky, music, story, body = levelgen.secret_level(SEEDS["secret"])
 write_level("Act3L99", "the secret level", sky, music, story, body)
+
+# ---- Act 4: Pail's Party 4
+for n in range(1, levelgen.LAST4 + 1):
+    sky, music, story, body = levelgen.act4_level(n, SEEDS.get("d%d" % n, 14000 + n * 100))
+    write_level("Act4L%d" % n, "Act 4, level %d" % n, sky, music, story, body)
+
+ACT4_INTRO = COMIC_HELP + """* PAIL'S PARTY 4: BACK TO REALITY
+* The mass destruction machine is in bits. Pail has gone. Everybody is home again.
+wand: It is quiet at last.
+--
+albert: Too quiet. Can you hear that humming?
+* It is coming from over the hills. And it is getting louder.
+flapjack: That is NOT one of my inventions.
+"""
+PORTAL = COMIC_HELP + """* There it is: a portal, bright and cold, spinning in the air.
+wand: Where does it go?
+~ albert: We should go in. All the others have been terrible - so this one MUST be good!
+--
+* Nobody moves.
+! carbs: BAZINGER!
+* Carbs roller pushes EVERYBODY in.
+"""
+HOUSE_END = COMIC_HELP + """* The machine hums, the portal opens, and everybody tumbles through.
+< wand: Flat again! I like being a cartoon.
+albert: This is not home. Look at the flags: blue, black and white.
+--
+* The machine was NEARLY right. This is the cartoon world... but it is cartoon ESTONIA.
+tony: Is there any food in Estonia?
+* Home is a long way off. Best foot forward!
+"""
+ACT4_END = COMIC_HELP + """* Pail's new machine fizzes, pops, and falls in a heap.
+~ pail: Two machines. TWO! And you have broken both of them.
+wand: Pail, there is a party going on. A real one. Do you want to come?
+--
+* The choir starts up again. Thousands of voices.
+pail: ...Is there cake?
+< carbs: Bazinger!
+--
+* And that was Pail's party at last - with everybody invited.
+* Aitah! That means thank you. THE END
+"""
+for leaf, words in (("Act4Intro", ACT4_INTRO), ("Portal", PORTAL), ("HouseEnd", HOUSE_END), ("Act4End", ACT4_END)):
+    open(os.path.join(APP, "Levels", leaf), "w").write(words)
+open(os.path.join(APP, "Levels", "House"), "w").write(house_assets.HOUSE)
 
 SECRET_END = COMIC_HELP + """danky: My lasers! My lovely lasers! All right, all right. You win.
 > danky: This is NOT over!
